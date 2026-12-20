@@ -1,0 +1,52 @@
+{
+  "name": "@twinfile/feeds",
+  "version": "0.1.0",
+  "description": "Provider-agnostic public data access for weather, alerts, and hazards",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "yarn@4.9.2",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "homepage": "https://twinfile.github.io/feeds/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twinfile/feeds.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "data",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "catalog": "node scripts/write-catalog.mjs",
+    "build": "tsc -p tsconfig.build.json",
+    "pages": "yarn catalog && yarn build && node scripts/build-pages.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:agent": "vitest run",
+    "prepublishOnly": "yarn build"
+  },
+  "dependencies": {
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.12",
+    "yaml": "^2.9.1"
+  }
+}

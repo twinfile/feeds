@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@twinfile/feeds</title>
+<meta name="description" content="Live KCHA station reading from @twinfile/feeds.">
+<style>
+  :root {
+    --bg: #161310;
+    --tile: #221c17;
+    --ink: #f4ead8;
+    --muted: #b7a894;
+    --line: #e0b15c;
+    --spark: #8ec8b4;
+    --ring: #3a322a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: radial-gradient(120% 80% at 50% 0%, #2a231c, var(--bg) 58%); color: var(--ink); }
+  body { font: 15px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, serif; display: grid; place-items: center; padding: 36px 16px; }
+  main { width: min(440px, 100%); }
+  .kicker { margin: 0 0 8px; font: 500 12px/1 "Avenir Next", "Segoe UI", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0 0 8px; font: 500 28px/1.1 "Iowan Old Style", Palatino, serif; }
+  .lede { margin: 0 0 22px; color: var(--muted); }
+  .lede a { color: var(--line); }
+  .tile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "icon value" "spark spark" "meta meta";
+    gap: 10px 14px;
+    align-items: center;
+    padding: 16px 16px 12px;
+    background: linear-gradient(180deg, #2b241d, var(--tile));
+    border: 1px solid #3d342b;
+    border-radius: 22px;
+    box-shadow: 0 18px 40px #0008, inset 0 1px 0 #ffffff14;
+  }
+  .icon {
+    grid-area: icon;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: #1a1612;
+    border: 1px solid var(--ring);
+    color: var(--line);
+  }
+  .icon svg { width: 26px; height: 26px; }
+  .icon.pulse { animation: pulse 1.1s ease-out; }
+  @keyframes pulse { 40% { box-shadow: 0 0 0 8px #e0b15c33; } }
+  .value {
+    grid-area: value;
+    font: 600 42px/1 "Avenir Next", "Segoe UI", sans-serif;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .value small { margin-left: 4px; font-size: 16px; font-weight: 500; color: var(--muted); }
+  .spark { grid-area: spark; width: 100%; height: 42px; display: block; }
+  .spark .fill { fill: #8ec8b433; }
+  .spark .trace { fill: none; stroke: var(--spark); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .spark .now { fill: var(--line); }
+  .meta {
+    grid-area: meta;
+    display: flex; justify-content: space-between; gap: 12px;
+    font: 12px/1.3 "Avenir Next", "Segoe UI", sans-serif;
+    color: var(--muted);
+  }
+  .err { color: #e7a090; }
+  @media (prefers-reduced-motion: reduce) { .icon.pulse { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Livetile</p>
+  <h1>@twinfile/feeds</h1>
+  <p class="lede">A live KCHA station reading, drawn in the browser from the same library. <a href="https://github.com/twinfile/feeds">Source</a></p>
+  <article class="tile" id="tile" aria-live="polite">
+    <div class="icon" id="icon" aria-hidden="true"></div>
+    <div class="value" id="value">— <small>°C</small></div>
+    <svg class="spark" id="spark" viewBox="0 0 168 36" preserveAspectRatio="none" role="img" aria-label="Temperature sparkline"></svg>
+    <div class="meta"><span id="label">KCHA</span><span id="cite">waiting</span></div>
+  </article>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

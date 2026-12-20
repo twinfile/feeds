@@ -1,0 +1,5 @@
+[
+  { "time_tag": "2026-12-20 15:00:00", "kp": 4.0, "observed": "observed" },
+  { "time_tag": "2026-12-20 18:00:00", "kp": 5.3, "observed": "estimated" },
+  { "time_tag": "2026-12-21 06:00:00", "kp": 7.3, "observed": "predicted" }
+]

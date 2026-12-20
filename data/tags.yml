@@ -1,0 +1,30 @@
+domain:
+  - weather
+  - air
+  - water
+  - alerts
+  - hazards
+  - space
+  - radiation
+  - calendar
+  - transit
+time:
+  - past
+  - present
+  - future
+basis:
+  - observed
+  - estimated
+  - scheduled
+  - historical
+place:
+  - point
+  - bounds
+  - station
+  - zones
+  - areas
+  - country
+  - world
+kind:
+  - capability
+  - primitive

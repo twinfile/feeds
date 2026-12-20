@@ -1,0 +1,369 @@
+- id: weather-now
+  kind: capability
+  fn: weatherNow
+  name: Current weather at a point
+  tags: [weather, present, point, station]
+  basis: [observed, estimated]
+  providers: [open-meteo, nws, metar]
+  returns: WeatherNow
+  query: [at, tz, station]
+
+- id: weather-forecast
+  kind: capability
+  fn: weatherForecast
+  name: Hourly and daily weather window
+  tags: [weather, past, present, future, point]
+  basis: [estimated]
+  providers: [open-meteo]
+  returns: WeatherForecast
+  query: [at, tz, hours, pastDays, forecastDays]
+
+- id: alerts-active
+  kind: capability
+  fn: alertsActive
+  name: Active official weather alerts
+  tags: [alerts, present, zones, point, areas]
+  basis: [observed, estimated]
+  providers: [nws]
+  returns: WeatherAlert[]
+  query: [zones, point, areas]
+
+- id: earthquakes
+  kind: capability
+  fn: earthquakes
+  name: Recent earthquakes near a point
+  tags: [hazards, past, present, point]
+  basis: [observed, historical]
+  providers: [usgs]
+  returns: Quake[]
+  query: [at, days, radiusKm]
+
+- id: fires
+  kind: capability
+  fn: fires
+  name: Active fire detections
+  tags: [hazards, present, bounds, world]
+  basis: [observed]
+  providers: [firms]
+  returns: Fire[]
+  query: [bounds, region, maxAgeMs, limit]
+
+- id: space-weather
+  kind: capability
+  fn: spaceWeather
+  name: Space weather and aurora near a point
+  tags: [space, present, future, point]
+  basis: [observed, estimated]
+  providers: [swpc]
+  returns: SpaceWeather
+  query: [at]
+
+- id: holidays
+  kind: capability
+  fn: holidays
+  name: Public holidays for a country
+  tags: [calendar, past, present, future, country]
+  basis: [scheduled]
+  providers: [nager]
+  returns: Holiday[]
+  query: [year, country, counties]
+
+- id: air-quality
+  kind: capability
+  fn: airQuality
+  name: Model air quality and UV at a point
+  tags: [air, present, future, point]
+  basis: [estimated]
+  providers: [open-meteo]
+  returns: AirQuality
+  query: [at, tz]
+
+- id: radiation
+  kind: capability
+  fn: radiation
+  name: Radiation readings near a point
+  tags: [radiation, present, point, bounds]
+  basis: [observed]
+  providers: [safecast]
+  returns: RadiationReading[]
+  query: [at, bounds, distanceM]
+
+- id: tide
+  kind: capability
+  fn: tide
+  name: Tide gauge water level
+  tags: [water, present, station]
+  basis: [observed]
+  providers: [coops]
+  returns: Tide
+  query: [station]
+
+- id: tide-predictions
+  kind: capability
+  fn: tidePredictions
+  name: Tide predictions and high/low water
+  tags: [water, past, present, future, station]
+  basis: [estimated]
+  providers: [coops]
+  returns: TidePredictions
+  query: [station, datum, hours, intervalMin]
+
+- id: tide-datums
+  kind: capability
+  fn: tideDatums
+  name: Tide station datums
+  tags: [water, present, station]
+  basis: [historical]
+  providers: [coops]
+  returns: TideDatums
+  query: [station]
+
+- id: tide-flood-levels
+  kind: capability
+  fn: tideFloodLevels
+  name: Tide station flood stages
+  tags: [water, present, station]
+  basis: [historical]
+  providers: [coops]
+  returns: TideFloodLevels
+  query: [station]
+
+- id: water-temperature
+  kind: capability
+  fn: waterTemperature
+  name: Latest coastal water temperature
+  tags: [water, present, station]
+  basis: [observed]
+  providers: [coops]
+  returns: WaterTemperature
+  query: [station]
+
+- id: harbor-current
+  kind: capability
+  fn: harborCurrent
+  name: Harbor current speed and direction
+  tags: [water, present, station]
+  basis: [observed]
+  providers: [coops]
+  returns: HarborCurrent
+  query: [station]
+
+- id: harbor-wind
+  kind: capability
+  fn: harborWind
+  name: Harbor wind speed and direction
+  tags: [water, present, station]
+  basis: [observed]
+  providers: [coops]
+  returns: HarborWind
+  query: [station]
+
+- id: weather-archive
+  kind: primitive
+  fn: fetchOpenMeteoDailyArchive
+  name: Historical daily weather series
+  tags: [weather, past, point]
+  basis: [historical]
+  providers: [open-meteo]
+  returns: OpenMeteoDailySeries
+  query: [at, startDate, endDate]
+
+- id: weather-series
+  kind: primitive
+  fn: fetchOpenMeteoSeries
+  name: Open-Meteo forecast or archive series
+  tags: [weather, past, present, future, point]
+  basis: [estimated, historical]
+  providers: [open-meteo]
+  returns: object
+  query: [at, tz, resolution, fields, startDate, endDate, historical]
+
+- id: nws-observation
+  kind: primitive
+  fn: parseNwsObservation
+  name: Parse an NWS station observation
+  tags: [weather, present, station]
+  basis: [observed]
+  providers: [nws]
+  returns: StationObs
+  query: []
+
+- id: metar
+  kind: primitive
+  fn: parseMetar
+  name: Parse an airport METAR
+  tags: [weather, present, station]
+  basis: [observed]
+  providers: [metar]
+  returns: StationObs
+  query: []
+
+- id: wmo
+  kind: primitive
+  fn: fromWmo
+  name: Map a WMO weather code to a condition
+  tags: [weather, present]
+  basis: [estimated]
+  providers: [open-meteo]
+  returns: WeatherCondition
+  query: []
+
+- id: nws-alerts-raw
+  kind: primitive
+  fn: fetchNwsActiveAlerts
+  name: Raw NWS active alerts GeoJSON
+  tags: [alerts, present, zones, point, areas]
+  basis: [observed, estimated]
+  providers: [nws]
+  returns: object
+  query: [zones, point, areas]
+
+- id: usgs-feed
+  kind: primitive
+  fn: fetchUsgsFeed
+  name: Raw USGS earthquake feed
+  tags: [hazards, past, present, world]
+  basis: [observed, historical]
+  providers: [usgs]
+  returns: object
+  query: [feedPath]
+
+- id: usgs-fdsn
+  kind: primitive
+  fn: fetchUsgsFdsn
+  name: Raw USGS FDSN event query
+  tags: [hazards, past, present, point]
+  basis: [observed, historical]
+  providers: [usgs]
+  returns: object
+  query: [start, end, minMagnitude, at, radiusKm]
+
+- id: firms-csv
+  kind: primitive
+  fn: fetchFirmsCsv
+  name: Raw FIRMS detection CSV
+  tags: [hazards, present, world]
+  basis: [observed]
+  providers: [firms]
+  returns: string
+  query: []
+
+- id: swpc-scales
+  kind: primitive
+  fn: fetchSwpcScaleAlerts
+  name: Raw SWPC NOAA scale alerts
+  tags: [space, present]
+  basis: [observed]
+  providers: [swpc]
+  returns: SwpcScaleAlert[]
+  query: []
+
+- id: nager-holidays
+  kind: primitive
+  fn: fetchNagerHolidays
+  name: Raw Nager.Date holiday list
+  tags: [calendar, past, present, future, country]
+  basis: [scheduled]
+  providers: [nager]
+  returns: object
+  query: [year, country]
+
+- id: climate-history
+  kind: capability
+  fn: climateHistory
+  name: Daily climate observations for a station
+  tags: [weather, past, station]
+  basis: [historical]
+  providers: [acis]
+  returns: ClimateDay[]
+  query: [station, startDate, endDate]
+
+- id: climate-normals
+  kind: capability
+  fn: climateNormals
+  name: Daily climate normals and records
+  tags: [weather, past, present, station]
+  basis: [historical]
+  providers: [acis]
+  returns: ClimateNormals
+  query: [station, date, recordsFromYear]
+
+- id: radar
+  kind: capability
+  fn: radarComposite
+  name: NEXRAD composite frames for a bounding box
+  tags: [weather, present, bounds]
+  basis: [observed]
+  providers: [iem]
+  returns: RadarComposite
+  query: [bounds, width, height, frames]
+
+- id: airnow-areas
+  kind: capability
+  fn: airNowAreas
+  name: Observed AirNow reporting-area AQI
+  tags: [air, present, areas]
+  basis: [observed]
+  providers: [airnow]
+  returns: AirNowArea[]
+  query: [state, areas, tz]
+
+- id: airnow-monitors
+  kind: capability
+  fn: airNowMonitors
+  name: AirNow monitoring-site readings in bounds
+  tags: [air, present, bounds]
+  basis: [observed]
+  providers: [airnow]
+  returns: AirMonitor[]
+  query: [bounds, maxAgeMs]
+
+- id: storm-reports
+  kind: capability
+  fn: stormReports
+  name: Local storm reports for NWS offices
+  tags: [alerts, past, present, bounds, areas]
+  basis: [observed]
+  providers: [iem]
+  returns: StormReport[]
+  query: [offices, bounds, hours, padDeg]
+
+- id: river-gauge
+  kind: capability
+  fn: riverGauge
+  name: NWPS river gauge stage and flood category
+  tags: [water, present, station]
+  basis: [observed]
+  providers: [nwps]
+  returns: RiverGauge
+  query: [station]
+
+- id: river-gauges
+  kind: capability
+  fn: riverGauges
+  name: NWPS river gauges and flood forecasts in bounds
+  tags: [water, present, future, bounds]
+  basis: [observed, estimated]
+  providers: [nwps]
+  returns: RiverFloodGauge[]
+  query: [bounds, maxAgeMs]
+
+- id: water-gauges
+  kind: capability
+  fn: waterGauges
+  name: USGS continuous water readings in bounds
+  tags: [water, present, bounds]
+  basis: [observed]
+  providers: [usgsWater]
+  returns: WaterGauge[]
+  query: [bounds, apiKey, skipWells, skipIds]
+
+- id: bike-stations
+  kind: capability
+  fn: gbfsStations
+  name: GBFS bike-share station availability
+  tags: [transit, present, bounds, station]
+  basis: [observed]
+  providers: [gbfs]
+  returns: BikeStation[]
+  query: [infoUrl, statusUrl, bounds]

@@ -1,0 +1,16 @@
+{
+  "features": [
+    {
+      "id": "us7000abcd",
+      "properties": {
+        "mag": 2.6,
+        "place": "12 km NE of Chattanooga, Tennessee",
+        "time": 1797730000000,
+        "type": "earthquake",
+        "felt": 4,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000abcd"
+      },
+      "geometry": { "type": "Point", "coordinates": [-85.2, 35.12, 8.1] }
+    }
+  ]
+}

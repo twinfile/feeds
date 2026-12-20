@@ -1,0 +1,25 @@
+{
+  "features": [
+    {
+      "id": "us7000big",
+      "properties": {
+        "mag": 6.4,
+        "place": "South Sandwich Islands",
+        "time": 1797700000000,
+        "type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000big"
+      },
+      "geometry": { "type": "Point", "coordinates": [-26.0, -56.0, 12] }
+    },
+    {
+      "id": "us7000smallfar",
+      "properties": {
+        "mag": 4.1,
+        "place": "Alaska",
+        "time": 1797700000000,
+        "type": "earthquake"
+      },
+      "geometry": { "type": "Point", "coordinates": [-150.0, 61.0, 10] }
+    }
+  ]
+}

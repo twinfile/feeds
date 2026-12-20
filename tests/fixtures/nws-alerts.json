@@ -1,0 +1,53 @@
+{
+  "features": [
+    {
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-85.4, 35.0], [-85.2, 35.0], [-85.2, 35.1], [-85.4, 35.1], [-85.4, 35.0]]]
+      },
+      "properties": {
+        "id": "urn:oid:tornado",
+        "event": "Tornado Warning",
+        "status": "Actual",
+        "messageType": "Alert",
+        "severity": "Severe",
+        "urgency": "Immediate",
+        "certainty": "Observed",
+        "senderName": "NWS Morristown TN",
+        "areaDesc": "Hamilton, TN",
+        "headline": "Tornado Warning for Hamilton County",
+        "description": "A tornado was observed.",
+        "sent": "2026-12-20T17:40:00-05:00",
+        "onset": "2026-12-20T17:40:00-05:00",
+        "ends": "2026-12-20T19:00:00-05:00",
+        "expires": "2026-12-20T19:00:00-05:00"
+      }
+    },
+    {
+      "geometry": null,
+      "properties": {
+        "id": "urn:oid:cancel",
+        "event": "Wind Advisory",
+        "status": "Actual",
+        "messageType": "Cancel",
+        "severity": "Moderate",
+        "areaDesc": "Hamilton, TN",
+        "sent": "2026-12-20T16:00:00-05:00",
+        "expires": "2026-12-20T20:00:00-05:00"
+      }
+    },
+    {
+      "geometry": null,
+      "properties": {
+        "id": "urn:oid:old",
+        "event": "Flood Watch",
+        "status": "Actual",
+        "messageType": "Alert",
+        "severity": "Moderate",
+        "areaDesc": "Hamilton, TN",
+        "sent": "2026-12-19T16:00:00-05:00",
+        "expires": "2026-12-20T10:00:00-05:00"
+      }
+    }
+  ]
+}

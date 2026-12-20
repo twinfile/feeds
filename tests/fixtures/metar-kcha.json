@@ -1,0 +1,14 @@
+[
+  {
+    "obsTime": 1797789180,
+    "temp": 8,
+    "dewp": 4,
+    "wspd": 8,
+    "wdir": 220,
+    "wgst": 12,
+    "slp": 1018.2,
+    "visib": "10+",
+    "wxString": "",
+    "clouds": [{ "cover": "BKN", "base": 5900 }]
+  }
+]

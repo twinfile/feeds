@@ -1,0 +1,139 @@
+open-meteo:
+  citation:
+    provider: open-meteo
+    license: CC BY 4.0
+    attribution: Weather data by Open-Meteo.com
+    url: https://open-meteo.com/
+  forecast: https://api.open-meteo.com/v1/forecast
+  archive: https://archive-api.open-meteo.com/v1/archive
+  air: https://air-quality-api.open-meteo.com/v1/air-quality
+
+nws:
+  citation:
+    provider: nws
+    license: public domain (US Government work)
+    attribution: NOAA National Weather Service
+    url: https://www.weather.gov/
+  observation: https://api.weather.gov/stations/{station}/observations/latest
+  alerts: https://api.weather.gov/alerts/active
+
+metar:
+  citation:
+    provider: awc
+    license: public domain (US Government work)
+    attribution: NOAA Aviation Weather Center
+    url: https://aviationweather.gov/
+  observation: https://aviationweather.gov/api/data/metar
+
+usgs:
+  citation:
+    provider: usgs
+    license: public domain (US Government work)
+    attribution: U.S. Geological Survey
+    url: https://earthquake.usgs.gov/
+  fdsn: https://earthquake.usgs.gov/fdsnws/event/1/query
+  feed: https://earthquake.usgs.gov/earthquakes/feed/v1.0/{path}
+  significantWeek: summary/significant_week.geojson
+
+firms:
+  citation:
+    provider: firms
+    license: NASA open data
+    attribution: NASA FIRMS
+    url: https://firms.modaps.eosdis.nasa.gov/
+  usa:
+    - https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_USA_contiguous_and_Hawaii_24h.csv
+    - https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_USA_contiguous_and_Hawaii_24h.csv
+    - https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_USA_contiguous_and_Hawaii_24h.csv
+
+swpc:
+  citation:
+    provider: swpc
+    license: public domain (US Government work)
+    attribution: NOAA Space Weather Prediction Center
+    url: https://www.swpc.noaa.gov/
+  base: https://services.swpc.noaa.gov
+  kpForecast: /products/noaa-planetary-k-index-forecast.json
+  aurora: /json/ovation_aurora_latest.json
+  flares: /json/goes/primary/xray-flares-latest.json
+  solarWind: /products/summary/solar-wind-speed.json
+  magneticField: /products/summary/solar-wind-mag-field.json
+  scales: /products/noaa-scales.json
+
+nager:
+  citation:
+    provider: nager
+    license: public holiday data (Nager.Date)
+    attribution: Nager.Date
+    url: https://date.nager.at/
+  countries: https://date.nager.at/api/v3/AvailableCountries
+  holidays: https://date.nager.at/api/v3/PublicHolidays/{year}/{country}
+
+safecast:
+  citation:
+    provider: safecast
+    license: CC0
+    attribution: Safecast
+    url: https://safecast.org/
+  measurements: https://api.safecast.org/measurements.json
+
+coops:
+  citation:
+    provider: noaa-coops
+    license: public domain (US Government work)
+    attribution: NOAA Tides and Currents
+    url: https://tidesandcurrents.noaa.gov/
+  waterLevel: https://api.tidesandcurrents.noaa.gov/api/prod/datagetter
+  stations: https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations
+
+acis:
+  citation:
+    provider: acis
+    license: public domain (US Government work)
+    attribution: NOAA Regional Climate Centers ACIS
+    url: https://www.rcc-acis.org/
+  station: https://data.rcc-acis.org/StnData
+
+airnow:
+  citation:
+    provider: airnow
+    license: public domain (US Government work)
+    attribution: EPA AirNow
+    url: https://www.airnow.gov/
+  today: https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/today
+
+iem:
+  citation:
+    provider: iem
+    license: NOAA data public domain; IEM asks for credit
+    attribution: Iowa Environmental Mesonet
+    url: https://mesonet.agron.iastate.edu/
+  radarMeta: https://mesonet.agron.iastate.edu/data/gis/images/4326/USCOMP/n0q_0.json
+  radarTiles: https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/ridge::USCOMP-N0Q-{stamp}/{z}/{x}/{y}.png
+  radarWms: https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0q-t.cgi
+  lsr: https://mesonet.agron.iastate.edu/geojson/lsr.geojson
+
+nwps:
+  citation:
+    provider: nwps
+    license: public domain (US Government work)
+    attribution: NOAA National Water Prediction Service
+    url: https://water.noaa.gov/
+  gauge: https://api.water.noaa.gov/nwps/v1/gauges/{station}
+  gauges: https://api.water.noaa.gov/nwps/v1/gauges
+
+usgsWater:
+  citation:
+    provider: usgs
+    license: public domain (US Government work)
+    attribution: U.S. Geological Survey
+    url: https://waterdata.usgs.gov/
+  latest: https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items
+  locations: https://api.waterdata.usgs.gov/ogcapi/v0/collections/monitoring-locations/items
+
+gbfs:
+  citation:
+    provider: gbfs
+    license: operator feed terms
+    attribution: GBFS
+    url: https://gbfs.org/
