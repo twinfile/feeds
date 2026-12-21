@@ -3,8 +3,8 @@ export type { WeatherCondition, WeatherDay, WeatherForecast, WeatherHour, Weathe
 export type { AlertSeverity, StormReport, WeatherAlert } from './types/alerts.js';
 export type { Fire, Quake, SpaceFlare, SpaceScales, SpaceWeather } from './types/hazards.js';
 export type { Holiday } from './types/calendar.js';
-export type { Aircraft, AircraftSnapshot, AirportSite, AirMonitor, AirNowArea, AirNowHour, AirNowSite, AirQuality, RadiationReading } from './types/air.js';
-export type { HarborCurrent, HarborWind, RiverFloodGauge, RiverGauge, Tide, TideDatums, TideFloodLevels, TideHighLow, TidePredictions, TideSample, WaterGauge, WaterReading, WaterTemperature } from './types/water.js';
+export type { Aircraft, AircraftSnapshot, AirportSite, AirHour, AirMonitor, AirNowArea, AirNowHour, AirNowSite, AirQuality, RadiationReading } from './types/air.js';
+export type { HarborCurrent, HarborCurrentSample, HarborWind, HarborWindSample, RiverFloodGauge, RiverGauge, RiverStageSample, Tide, TideDatums, TideFloodLevels, TideHighLow, TidePredictions, TideSample, WaterGauge, WaterReading, WaterTemperature, WaterTempSample } from './types/water.js';
 export type { ClimateDay, ClimateNormals } from './types/climate.js';
 export type { RadarComposite, RadarFrame } from './types/radar.js';
 export type { BikeStation, GtfsRoute, GtfsStop, TransitStopTime, TransitTripUpdate, TransitVehicle } from './types/transit.js';

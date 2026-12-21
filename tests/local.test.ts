@@ -123,6 +123,14 @@ describe('local city feeds', () => {
       }),
     });
     expect(river).toMatchObject({ stageFt: 635.2, flowCfs: 12400, actionStageFt: 649 });
+    const withHistory = await riverGauge({
+      station: 'CHAT1',
+      ...mockIo({
+        'stageflow/observed': { primaryUnits: 'ft', data: [{ validTime: '2026-12-20T16:00:00Z', primary: 635.1 }, { validTime: '2026-12-20T17:00:00Z', primary: 635.2 }, { validTime: '2026-12-20T18:00:00Z', primary: -9999 }] },
+        'gauges/CHAT1': { name: 'Tennessee River at Chattanooga', latitude: 35.05, longitude: -85.3, status: { observed: { validTime: '2026-12-20T17:00:00Z', primary: 635.2, secondary: 12.4, floodCategory: 'no_flooding' } }, flood: { categories: { action: { stage: 649 }, minor: { stage: 651.1 } } } },
+      }),
+    });
+    expect(withHistory.samples?.map((row) => row.stageFt)).toEqual([635.1, 635.2]);
     const gauges = await waterGauges({
       bounds,
       skipIds: ['USGS-03568000'],

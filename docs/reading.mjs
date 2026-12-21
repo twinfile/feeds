@@ -133,6 +133,36 @@ export function nums(values) {
   return (values ?? []).filter((v) => typeof v === 'number' && Number.isFinite(v));
 }
 
+/** Keep first and last points while thinning a long series to `limit` bars. */
+export function sampleSeries(values, limit = 24) {
+  const series = nums(values);
+  if (series.length <= limit) return series;
+  const out = [];
+  for (let i = 0; i < limit; i++) {
+    out.push(series[Math.round((i * (series.length - 1)) / (limit - 1))]);
+  }
+  return out;
+}
+
+export function pastHours(rows, pick, now = Date.now(), hours = 24) {
+  return nums((rows ?? [])
+    .filter((row) => typeof row?.t === 'number' && row.t <= now + 1800e3 && now - row.t <= hours * 3600e3)
+    .map(pick));
+}
+
+export function nearestIndex(times, now = Date.now()) {
+  let best = 0;
+  let dist = Infinity;
+  for (let i = 0; i < times.length; i++) {
+    const d = Math.abs(times[i] - now);
+    if (d < dist) {
+      best = i;
+      dist = d;
+    }
+  }
+  return best;
+}
+
 /** Shape a station reading plus hourly temps into the livetile payload. */
 export function tileFrom(now, forecast) {
   const series = [];

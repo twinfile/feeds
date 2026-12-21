@@ -1,6 +1,6 @@
 import '@local-hosting/waystone/ui/elements-lite/register';
 import '@local-hosting/waystone/ui/theme.css';
-import { barRects } from './spark.mjs';
+import { barRects, seriesMeter } from './spark.mjs';
 import { CITY_IDS, CITIES, PLACE, setCity } from './reading.mjs';
 import { loadTile, resetCityAlerts, TILES, tileVisible, CITY_TILES } from './tiles.mjs';
 import { regionBbox, regionFeatureCollection, regionSvg, tileRegion } from './region.mjs';
@@ -24,21 +24,19 @@ function formatValue(data) {
   return '—';
 }
 
-function barMarkup(series) {
-  return barRects(series ?? [], 220, 56, 2).map((bar) => (
+function barMarkup(series, nowIndex) {
+  return barRects(series ?? [], 220, 56, 2, nowIndex).map((bar) => (
     `<rect class="bar${bar.now ? ' now' : ''}" x="${bar.x.toFixed(1)}" y="${bar.y.toFixed(1)}" width="${bar.w.toFixed(1)}" height="${bar.h.toFixed(1)}" rx="2"></rect>`
   )).join('');
 }
 
 function meterWidth(data) {
+  if (typeof data.meter === 'number' && Number.isFinite(data.meter)) {
+    return Math.max(8, Math.min(100, data.meter));
+  }
   if (typeof data.value !== 'number' || !Number.isFinite(data.value)) return 18;
   const series = (data.series ?? []).filter((v) => typeof v === 'number' && Number.isFinite(v));
-  if (series.length > 1) {
-    const min = Math.min(...series);
-    const max = Math.max(...series);
-    const span = max - min || 1;
-    return Math.max(8, Math.min(100, ((data.value - min) / span) * 100));
-  }
+  if (series.length) return seriesMeter(data.value, series);
   return 62;
 }
 
@@ -106,7 +104,7 @@ function render(article, data) {
     spark.innerHTML = '';
   } else {
     radar.hidden = true;
-    spark.innerHTML = barMarkup(data.series);
+    spark.innerHTML = barMarkup(data.series, data.nowIndex);
   }
   const key = `${data.t ?? ''}:${text}`;
   const prev = live.get(article.id);

@@ -79,6 +79,7 @@ describe('spaceWeather', () => {
       }),
     });
     expect(rec.kp).toBe(5.3);
+    expect(rec.kpSeries?.at(-1)).toBe(5.3);
     expect(rec.kpPeakNext36h).toBe(7.3);
     expect(rec.probabilityOverhead).toBe(12);
     expect(rec.probabilityNorth).toBe(41);

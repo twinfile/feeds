@@ -141,6 +141,9 @@ describe('github page livetile', () => {
     expect(bars).toHaveLength(4);
     expect(bars.at(-1)?.now).toBe(true);
     expect(bars[0]?.h).toBeGreaterThan(0);
+    expect(barRects([6, 8, 7, 9], 220, 56, 2, 0)[0]?.now).toBe(true);
+    expect(barRects([0, 0.4, 1.2], 220, 56, 2)[0]?.h).toBe(0);
+    expect(barRects([634.3, 634.4, 634.5], 220, 56, 2)[0]?.h).toBeGreaterThan(6);
   });
 
   it('places the KCHA station reading on the tile with an hourly series', async () => {
