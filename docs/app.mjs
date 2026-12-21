@@ -1,4 +1,5 @@
-import { weatherForecast, weatherNow } from '../dist/index.js';
+import { weatherForecast } from '../dist/weather/forecast.js';
+import { weatherNow } from '../dist/weather/now.js';
 import { PLACE, tileFrom } from './reading.mjs';
 import { sparkPath } from './spark.mjs';
 

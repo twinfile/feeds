@@ -42,6 +42,7 @@ export interface AlertsQuery extends FeedIo {
   zones?: string[];
   point?: { lat: number; lon: number };
   areas?: string[];
+  events?: string[];
 }
 
 function severityOf(name: string, severity?: string): AlertSeverity {
@@ -112,11 +113,12 @@ export function parseNwsAlerts(raw: unknown, now = Date.now()): WeatherAlert[] {
   return out;
 }
 
-export function nwsActiveAlertsUrl(query: Pick<AlertsQuery, 'zones' | 'point' | 'areas'>): string {
+export function nwsActiveAlertsUrl(query: Pick<AlertsQuery, 'zones' | 'point' | 'areas' | 'events'>): string {
   if (query.zones?.length) return `${SOURCES.nws.alerts}?zone=${query.zones.map(encodeURIComponent).join(',')}`;
   if (query.point) return `${SOURCES.nws.alerts}?point=${query.point.lat},${query.point.lon}`;
   const params = new URLSearchParams({ status: 'actual', message_type: 'alert' });
   for (const area of query.areas ?? []) params.append('area', area);
+  for (const event of query.events ?? []) params.append('event', event);
   return `${SOURCES.nws.alerts}?${params.toString()}`;
 }
 

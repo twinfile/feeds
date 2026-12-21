@@ -35,4 +35,5 @@ export interface FeedIo {
   userAgent?: string;
   timeoutMs?: number;
   headers?: Record<string, string>;
+  maxBytes?: number;
 }
