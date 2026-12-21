@@ -83,6 +83,29 @@ describe('local city feeds', () => {
     expect(monitors[0]).toMatchObject({ name: 'Siskin Dr', readings: [{ param: 'PM2.5', value: 7.5, unit: 'µg/m³' }] });
   });
 
+  it('skips a short AirNow hourly file for the previous complete hour', async () => {
+    const monitors = await airNowMonitors({
+      bounds,
+      now: () => Date.parse('2026-12-20T22:10:00Z'),
+      fetch: async (input) => {
+        const url = String(input);
+        if (url.includes('monitoring_site_locations.dat')) {
+          return new Response('840470654002|PM2.5|4002|Siskin Dr|Active|TN5|Agency|R4|35.051006|-85.292867', { status: 200 });
+        }
+        if (url.includes('HourlyData_2026122022')) {
+          return new Response('12/20/26|22:00|000050113|Laval|-5|PM2.5|UG/M3|1.0|Canada\n', { status: 200 });
+        }
+        if (url.includes('HourlyData_2026122021')) {
+          const rows = Array.from({ length: 4000 }, (_, i) => `12/20/26|21:00|00005${String(i).padStart(4, '0')}|X|-5|PM2.5|UG/M3|1.0|Agency`);
+          rows[0] = '12/20/26|21:00|470654002|Siskin Dr|-5|PM2.5|UG/M3|6.9|Agency';
+          return new Response(rows.join('\n'), { status: 200 });
+        }
+        return new Response('missing', { status: 404 });
+      },
+    });
+    expect(monitors[0]).toMatchObject({ name: 'Siskin Dr', readings: [{ param: 'PM2.5', value: 6.9 }] });
+  });
+
   it('filters storm reports, river gauges, water sites, and GBFS docks', async () => {
     const reports = await stormReports({
       offices: ['MRX'],

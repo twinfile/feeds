@@ -1,6 +1,6 @@
 import { CITATIONS } from '../catalog.js';
 import { FeedError } from '../error.js';
-import { nowOf } from '../http.js';
+import { isBrowserRuntime, nowOf } from '../http.js';
 import { compact, num, round, ts } from '../parse.js';
 import type { Citation, FeedIo, Point } from '../types/record.js';
 import type { WeatherNow } from '../types/weather.js';
@@ -13,7 +13,7 @@ import { CONDITION_WORDS, fromWmo } from './wmo.js';
 export interface WeatherNowQuery extends FeedIo {
   at: Point;
   tz?: string;
-  /** ICAO or NWS station id. When set, NWS and METAR blend with Open-Meteo. */
+  /** ICAO or NWS station id. When set, NWS and METAR blend with Open-Meteo. METAR is skipped in the browser because AWC does not send CORS headers. */
   station?: string;
   maxAgeMs?: number;
 }
@@ -111,7 +111,7 @@ export async function weatherNow(query: WeatherNowQuery): Promise<WeatherNow> {
   const station = query.station?.trim();
   const [nws, metar, om] = await Promise.allSettled([
     station ? fetchNwsObservation(station, io) : Promise.resolve(undefined),
-    station ? fetchMetar(station, io) : Promise.resolve(undefined),
+    station && !isBrowserRuntime() ? fetchMetar(station, io) : Promise.resolve(undefined),
     fetchOpenMeteoCurrent(query.at, tz, io),
   ]);
   const obsList = [

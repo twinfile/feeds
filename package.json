@@ -43,6 +43,8 @@
     "zod": "^4.1.11"
   },
   "devDependencies": {
+    "@local-hosting/logger": "^0.1.10",
+    "@local-hosting/waystone": "^0.5.7",
     "@types/node": "^24.0.0",
     "esbuild": "^0.28.2",
     "typescript": "^5.8.2",

@@ -18,3 +18,26 @@ export function sparkPath(values, width = 168, height = 36, pad = 3) {
   const area = `${d} L${last[0].toFixed(1)} ${(height - pad).toFixed(1)} L${first[0].toFixed(1)} ${(height - pad).toFixed(1)} Z`;
   return { d, area, last, min, max };
 }
+
+/** Place a numeric series as histogram bars. The last bar is the live reading. */
+export function barRects(values, width = 220, height = 56, pad = 2) {
+  const nums = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
+  if (!nums.length) return [];
+  const min = Math.min(...nums);
+  const max = Math.max(...nums);
+  const span = max - min || 1;
+  const gap = 3;
+  const innerW = width - pad * 2;
+  const innerH = height - pad * 2;
+  const barW = Math.max(3, (innerW - gap * (nums.length - 1)) / nums.length);
+  return nums.map((v, i) => {
+    const h = Math.max(4, ((v - min) / span) * innerH);
+    return {
+      x: pad + i * (barW + gap),
+      y: pad + innerH - h,
+      w: barW,
+      h,
+      now: i === nums.length - 1,
+    };
+  });
+}

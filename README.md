@@ -1,6 +1,20 @@
 # @twinfile/feeds
 
-Provider-agnostic access to public sensor and civic feeds. Callers ask for a capability; the library fetches, parses, and cites the providers. Endpoints, feed lists, citations, and operator URLs live in `data/sources.yml`. Capability tags live in `data/tags.yml` and `data/capabilities.yml`. Callers pass bounds, station, agency, system, or catalog source ids. A same-protocol operator is a YAML row. A new protocol is a module plus a catalog row. Live tile: https://twinfile.github.io/feeds/
+Provider-agnostic access to public sensor and civic feeds. Callers ask for a capability; the library fetches, parses, and cites the providers. Endpoints, feed lists, citations, and operator URLs live in `data/sources.yml`. Capability tags live in `data/tags.yml` and `data/capabilities.yml`. Callers pass bounds, station, agency, system, or catalog source ids. A same-protocol operator is a YAML row. A new protocol is a module plus a catalog row.
+
+Live tiles for each capability, with Chattanooga, Boston, Inglewood, Tokyo, Dubai, and Montreal demo maps: https://twinfile.github.io/feeds/
+
+| Domain | Tiles |
+| --- | --- |
+| weather | [now](https://twinfile.github.io/feeds/#weather-now), [forecast](https://twinfile.github.io/feeds/#weather-forecast), [climate history](https://twinfile.github.io/feeds/#climate-history), [normals](https://twinfile.github.io/feeds/#climate-normals), [radar](https://twinfile.github.io/feeds/#radar) |
+| air | [model AQI](https://twinfile.github.io/feeds/#air-quality), [AirNow areas](https://twinfile.github.io/feeds/#airnow-areas), [monitors](https://twinfile.github.io/feeds/#airnow-monitors) |
+| radiation | [Safecast](https://twinfile.github.io/feeds/#radiation) |
+| alerts | [NWS](https://twinfile.github.io/feeds/#alerts-active), [flood](https://twinfile.github.io/feeds/#alerts-flood), [severe](https://twinfile.github.io/feeds/#alerts-severe), [winter](https://twinfile.github.io/feeds/#alerts-winter), [wind](https://twinfile.github.io/feeds/#alerts-wind), [fire](https://twinfile.github.io/feeds/#alerts-fire), [marine](https://twinfile.github.io/feeds/#alerts-marine), [storm reports](https://twinfile.github.io/feeds/#storm-reports) |
+| hazards | [earthquakes](https://twinfile.github.io/feeds/#earthquakes), [fires](https://twinfile.github.io/feeds/#fires) |
+| space | [SWPC](https://twinfile.github.io/feeds/#space-weather) |
+| water | [river](https://twinfile.github.io/feeds/#river-gauge), [rivers](https://twinfile.github.io/feeds/#river-gauges), [USGS](https://twinfile.github.io/feeds/#water-gauges), [tide](https://twinfile.github.io/feeds/#tide), [predictions](https://twinfile.github.io/feeds/#tide-predictions), [datums](https://twinfile.github.io/feeds/#tide-datums), [flood stages](https://twinfile.github.io/feeds/#tide-flood-levels), [water temp](https://twinfile.github.io/feeds/#water-temperature), [current](https://twinfile.github.io/feeds/#harbor-current), [harbor wind](https://twinfile.github.io/feeds/#harbor-wind) |
+| calendar | [holidays](https://twinfile.github.io/feeds/#holidays) |
+| transit | [bikes](https://twinfile.github.io/feeds/#bike-stations) |
 
 Code is MIT. Each record carries the provider license and attribution.
 

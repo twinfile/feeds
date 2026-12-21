@@ -7,6 +7,11 @@ export function nowOf(io: FeedIo = {}): number {
   return io.now?.() ?? Date.now();
 }
 
+/** True in a document context. Node and snapshot builds stay false. */
+export function isBrowserRuntime(): boolean {
+  return typeof (globalThis as { document?: unknown }).document !== 'undefined';
+}
+
 async function getBytesRaw(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<Buffer> {
   const fetchFn = io.fetch ?? fetch;
   const timeoutMs = io.timeoutMs ?? 20_000;

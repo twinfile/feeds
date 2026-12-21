@@ -82,12 +82,15 @@ export async function airNowAreas(query: AirNowAreasQuery): Promise<AirNowArea[]
 
 async function latestHourly(query: FeedIo): Promise<string> {
   const now = nowOf(query);
+  let best = '';
   for (let i = 0; i < 8; i++) {
     try {
       const text = await getText(`${SOURCES.airnow.today}/HourlyData_${airNowHourStamp(now - i * 3600e3)}.dat`, { ...query, timeoutMs: query.timeoutMs ?? 40_000 });
-      if (text.length > 40) return text;
+      if (text.split('\n').length >= 4000) return text;
+      if (text.length > best.length) best = text;
     } catch { /* current GMT hour can lag */ }
   }
+  if (best.length > 40) return best;
   throw new FeedError('no AirNow hourly file', 'airnow');
 }
 
