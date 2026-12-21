@@ -8,7 +8,7 @@ import { listCapabilities, weatherForecast, weatherNow } from '../src/index.ts';
 import { barRects, sparkPath } from '../docs/spark.mjs';
 import { radarFrame } from '../docs/viz.mjs';
 import { alertKind, alertsOfKind } from '../docs/alerts.mjs';
-import { CITY_TILES, tileVisible, TILES } from '../docs/tiles.mjs';
+import { CITY_TILES, nextRandomTile, tileVisible, TILES } from '../docs/tiles.mjs';
 import { CITY_IDS, CITIES, tileFrom } from '../docs/reading.mjs';
 import { TILE_SCOPE, regionBbox, tileRegion } from '../docs/region.mjs';
 import { mockIo } from './mock.ts';
@@ -26,24 +26,36 @@ describe('github page livetile', () => {
 
   it('keeps the widget layout of value, bars, city tabs, and a Waystone map', () => {
     const html = readFileSync(join(here, '../docs/index.html'), 'utf8');
-    expect(html).toContain('id="board"');
+    expect(html).toContain('id="sheet"');
     expect(html).toContain('id="tile-footer"');
     expect(html).toContain('<footer id="tile-footer">');
     expect(html).toContain('#tile-footer {\n    position: fixed;\n    left: 0;\n    right: 0;');
-    expect(html).toMatch(/#board \{[\s\S]*?width: 100%;/);
+    expect(html).toContain('justify-content: center');
     expect(html).toContain('./app.js');
     expect(html).toContain('<ws-map');
     expect(html).toContain('provider="open-maps"');
-    expect(html).toContain('scroll-snap-type: x mandatory');
-    expect(html).toContain('scroll-snap-align: center');
-    expect(html).toContain('.tile.is-focus');
+    expect(html).toContain('translateY(calc(100% + 28px))');
+    expect(html).toContain('.tile.is-open');
+    expect(html).toContain('id="next-card"');
+    expect(html).toContain('class="value"');
+    expect(html).toContain('class="spark"');
+    expect(html).toContain('class="radar"');
+    expect(html).toContain('<header>');
+    expect(html).toContain('class="content"');
+    expect(html).toContain('class="card-foot"');
+    expect(html).not.toContain('class="meter"');
+    expect(html).not.toContain('scroll-snap-type: x mandatory');
     expect(html).not.toContain('.h3');
+    expect(html).toContain('class="city-split"');
+    expect(html).toContain('id="city-current"');
+    expect(html).toContain('id="city-toggle"');
+    expect(html).toContain('id="city-menu"');
+    expect(html).toContain('border-left: 1px solid #ffffff66');
     for (const id of CITY_IDS) expect(html).toContain(`data-city="${id}"`);
     const app = readFileSync(join(here, '../docs/app.mjs'), 'utf8');
+    expect(app).toContain('setCityMenu');
+    expect(app).toContain("item.closest('li').hidden = selected");
     expect(app).toContain('@local-hosting/waystone/ui/elements-lite/register');
-    expect(app).toContain('class="value"');
-    expect(app).toContain('class="spark"');
-    expect(app).toContain('class="radar"');
     expect(app).toContain('radarChart');
     expect(app).toContain('barChart');
     expect(app).toContain("removeAttribute('hidden')");
@@ -51,6 +63,9 @@ describe('github page livetile', () => {
     expect(app).not.toContain('h3-hex');
     expect(app).toContain('showRegionOnMap');
     expect(app).toContain('feed-h3');
+    expect(app).toContain('nextRandomTile');
+    expect(app).toContain('emergeSheet');
+    expect(app).toContain("getElementById('next-card')");
     const viz = readFileSync(join(here, '../docs/viz.mjs'), 'utf8');
     expect(viz).toContain("from 'd3'");
     expect(viz).toContain('geoEquirectangular');
@@ -59,7 +74,6 @@ describe('github page livetile', () => {
     expect(app).toContain('setBounds');
     expect(app).toContain('whenStyleReady');
     expect(app).toContain('tileRegion');
-    expect(app).toContain('is-focus');
     expect(app).not.toContain('maplibre');
     expect(html).toContain('<ws-map');
     const tiles = readFileSync(join(here, '../docs/tiles.mjs'), 'utf8');
@@ -110,6 +124,9 @@ describe('github page livetile', () => {
     expect(tileVisible(tide, { id: 'tokyo' })).toBe(false);
     const bikes = TILES.find((spec) => spec.id === 'bike-stations');
     expect(tileVisible(bikes, { id: 'montreal' })).toBe(true);
+    expect(nextRandomTile(['weather-now', 'radar', 'holidays'], 'radar', () => 0)).toBe('weather-now');
+    expect(nextRandomTile(['weather-now', 'radar', 'holidays'], 'radar', () => 0.99)).toBe('holidays');
+    expect(nextRandomTile(['weather-now'], 'weather-now', () => 0)).toBe('weather-now');
   });
 
   it('maps each live tile onto the H3 region it applies to', () => {

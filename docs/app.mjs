@@ -1,20 +1,22 @@
 import '@local-hosting/waystone/ui/elements-lite/register';
 import '@local-hosting/waystone/ui/theme.css';
-import { seriesMeter } from './spark.mjs';
 import { barChart, radarChart } from './viz.mjs';
 import { CITY_IDS, CITIES, PLACE, setCity } from './reading.mjs';
-import { loadTile, resetCityAlerts, TILES, tileVisible, CITY_TILES } from './tiles.mjs';
+import { loadTile, nextRandomTile, resetCityAlerts, TILES, tileVisible } from './tiles.mjs';
 import { regionBbox, regionFeatureCollection, tileRegion } from './region.mjs';
 
-const board = document.getElementById('board');
+const sheet = document.getElementById('sheet');
 const tabs = document.getElementById('cities');
+const cityCurrent = document.getElementById('city-current');
+const cityToggle = document.getElementById('city-toggle');
+const cityMenu = document.getElementById('city-menu');
+const nextCard = document.getElementById('next-card');
 const cityMap = document.getElementById('city-map');
-const live = new Map();
 let cityId = 'chattanooga';
 let gen = 0;
 let timer = 0;
-let focusId = '';
-let focusFrame = 0;
+let cardId = '';
+let lastKey = '';
 
 function formatValue(data) {
   if (typeof data.value === 'number' && Number.isFinite(data.value)) {
@@ -25,59 +27,38 @@ function formatValue(data) {
   return '—';
 }
 
-function meterWidth(data) {
-  if (typeof data.meter === 'number' && Number.isFinite(data.meter)) {
-    return Math.max(8, Math.min(100, data.meter));
-  }
-  if (typeof data.value !== 'number' || !Number.isFinite(data.value)) return 18;
-  const series = (data.series ?? []).filter((v) => typeof v === 'number' && Number.isFinite(v));
-  if (series.length) return seriesMeter(data.value, series);
-  return 62;
+function specById(id) {
+  return TILES.find((spec) => spec.id === id) ?? TILES[0];
 }
 
-function mount(spec) {
-  const article = document.createElement('article');
-  article.className = 'tile';
-  article.id = spec.id;
-  article.dataset.domain = spec.domain;
-  article.innerHTML = `
-    <p class="kind">${spec.domain}</p>
-    <span class="pill"><i></i>LIVE</span>
-    <h2>${spec.name}</h2>
-    <div class="value">—</div>
-    <svg class="spark" viewBox="0 0 220 56" preserveAspectRatio="none" role="img" aria-label="${spec.name} bars"></svg>
-    <svg class="radar" hidden></svg>
-    <div class="meta"><span class="label">${spec.id}</span><span class="cite">waiting</span></div>
-    <div class="meter" aria-hidden="true"><span></span></div>
-  `;
-  board.append(article);
-  return article;
+function cityCardIds() {
+  return TILES.filter((spec) => tileVisible(spec)).map((spec) => spec.id);
 }
 
-function resetBoard() {
-  live.clear();
-  for (const spec of TILES) {
-    const article = document.getElementById(spec.id);
-    article.querySelector('.value').textContent = '—';
-    article.querySelector('.spark').innerHTML = '';
-    article.querySelector('.radar').innerHTML = '';
-    article.querySelector('.radar').setAttribute('hidden', '');
-    article.querySelector('.label').textContent = spec.id;
-    article.querySelector('.cite').textContent = 'waiting';
-    article.querySelector('.cite').classList.remove('err');
-    article.querySelector('.meter span').style.width = '18%';
-    article.classList.remove('err');
-  }
+function resetSheet(spec) {
+  sheet.id = 'sheet';
+  sheet.dataset.tile = spec.id;
+  sheet.dataset.domain = spec.domain;
+  sheet.querySelector('.kind').textContent = spec.domain;
+  sheet.querySelector('h2').textContent = spec.name;
+  sheet.querySelector('.value').textContent = '—';
+  sheet.querySelector('.spark').innerHTML = '';
+  sheet.querySelector('.spark').removeAttribute('hidden');
+  sheet.querySelector('.radar').innerHTML = '';
+  sheet.querySelector('.radar').setAttribute('hidden', '');
+  sheet.querySelector('.label').textContent = spec.id;
+  sheet.querySelector('.cite').textContent = 'waiting';
+  sheet.querySelector('.cite').classList.remove('err');
+  sheet.classList.remove('err');
 }
 
-function render(article, data) {
-  const valueEl = article.querySelector('.value');
-  const spark = article.querySelector('.spark');
-  const radar = article.querySelector('.radar');
-  const label = article.querySelector('.label');
-  const cite = article.querySelector('.cite');
-  const pill = article.querySelector('.pill');
-  const meter = article.querySelector('.meter span');
+function render(data) {
+  const valueEl = sheet.querySelector('.value');
+  const spark = sheet.querySelector('.spark');
+  const radar = sheet.querySelector('.radar');
+  const label = sheet.querySelector('.label');
+  const cite = sheet.querySelector('.cite');
+  const pill = sheet.querySelector('.pill');
   const text = formatValue(data);
   const unit = data.unit ? ` <small>${data.unit}</small>` : '';
   valueEl.innerHTML = `${text}${unit}`;
@@ -85,41 +66,41 @@ function render(article, data) {
   label.textContent = data.label || data.name || '';
   cite.textContent = data.citation || '';
   cite.classList.remove('err');
-  article.classList.remove('err');
-  meter.style.width = `${meterWidth(data)}%`;
+  sheet.classList.remove('err');
   if (data.image) {
+    spark.setAttribute('hidden', '');
+    spark.innerHTML = '';
     radar.removeAttribute('hidden');
     radarChart(radar, {
       image: data.image,
       bounds: data.bounds ?? PLACE.bounds,
     });
-    spark.innerHTML = '';
   } else {
     radar.setAttribute('hidden', '');
     radar.innerHTML = '';
+    spark.removeAttribute('hidden');
     barChart(spark, data.series, data.nowIndex);
   }
   const key = `${data.t ?? ''}:${text}`;
-  const prev = live.get(article.id);
-  if (prev && prev !== key) {
+  if (lastKey && lastKey !== key) {
     pill.classList.remove('pulse');
     void pill.offsetWidth;
     pill.classList.add('pulse');
   }
-  live.set(article.id, key);
+  lastKey = key;
 }
 
-function fail(article, err, fallback) {
+function fail(err, fallback) {
   if (fallback && !fallback.error) {
-    render(article, fallback);
-    article.querySelector('.cite').textContent = `${fallback.citation || ''} · snapshot`.trim();
+    render(fallback);
+    sheet.querySelector('.cite').textContent = `${fallback.citation || ''} · snapshot`.trim();
     return;
   }
-  const cite = article.querySelector('.cite');
+  const cite = sheet.querySelector('.cite');
   const raw = err instanceof Error ? err.message : (fallback?.error ?? 'reading failed');
   cite.textContent = raw.replace(/^fetch failed for https?:\/\/[^?\s]+(?:\?.*)?$/, 'reading unavailable');
   cite.classList.add('err');
-  article.classList.add('err');
+  sheet.classList.add('err');
 }
 
 async function readSnapshot() {
@@ -138,34 +119,31 @@ function snapshotFor(all, id) {
   return {};
 }
 
+function cityMenuOpen() {
+  return !cityMenu.hidden;
+}
+
+function setCityMenu(open) {
+  cityMenu.hidden = !open;
+  cityCurrent.setAttribute('aria-expanded', open ? 'true' : 'false');
+  cityToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
 function paintTabs() {
-  for (const button of tabs.querySelectorAll('[data-city]')) {
-    button.setAttribute('aria-selected', button.dataset.city === cityId ? 'true' : 'false');
+  cityCurrent.textContent = PLACE.name;
+  for (const item of cityMenu.querySelectorAll('[data-city]')) {
+    const selected = item.dataset.city === cityId;
+    item.closest('li').hidden = selected;
+    item.setAttribute('aria-selected', selected ? 'true' : 'false');
   }
+  setCityMenu(false);
 }
 
-function visibleTiles() {
-  return [...board.querySelectorAll('.tile')].filter((article) => !article.hidden);
-}
-
-function paintTiles() {
-  const order = CITY_TILES[cityId] ?? CITY_TILES.chattanooga;
-  for (const spec of TILES) {
-    const article = document.getElementById(spec.id);
-    if (article) article.hidden = !tileVisible(spec);
-  }
-  for (const id of order) {
-    const article = document.getElementById(id);
-    if (article) board.append(article);
-  }
-}
-
-function snapTile(article) {
-  if (!article) return;
-  const boardRect = board.getBoundingClientRect();
-  const rect = article.getBoundingClientRect();
-  const delta = (rect.left + rect.width / 2) - (boardRect.left + boardRect.width / 2);
-  board.scrollLeft += delta;
+function emergeSheet() {
+  sheet.classList.remove('is-open');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => sheet.classList.add('is-open'));
+  });
 }
 
 async function showRegionOnMap(region) {
@@ -202,50 +180,11 @@ async function showRegionOnMap(region) {
   if (typeof cityMap.setBounds === 'function' && bbox.every(Number.isFinite)) {
     const maxZoom = region.resolution >= 8 ? 15 : 12;
     await cityMap.setBounds(bbox, {
-      padding: { top: 72, right: 56, bottom: 360, left: 56 },
+      padding: { top: 72, right: 56, bottom: 320, left: 56 },
       duration: 280,
       maxZoom,
     });
   }
-}
-
-function nearestTile() {
-  const tiles = visibleTiles();
-  if (!tiles.length) return null;
-  const boardRect = board.getBoundingClientRect();
-  const focusX = boardRect.left + boardRect.width / 2;
-  let best = tiles[0];
-  let bestDist = Infinity;
-  for (const tile of tiles) {
-    const rect = tile.getBoundingClientRect();
-    const dist = Math.abs(rect.left + rect.width / 2 - focusX);
-    if (dist < bestDist) {
-      best = tile;
-      bestDist = dist;
-    }
-  }
-  return best;
-}
-
-function focusTile(article) {
-  if (!article) return;
-  for (const tile of visibleTiles()) {
-    tile.classList.toggle('is-focus', tile === article);
-  }
-  if (article.id === focusId) return;
-  focusId = article.id;
-  void showRegionOnMap(tileRegion(article.id, PLACE));
-  requestAnimationFrame(() => snapTile(article));
-}
-
-function updateCarouselFocus() {
-  focusFrame = 0;
-  focusTile(nearestTile());
-}
-
-function queueCarouselFocus() {
-  if (focusFrame) return;
-  focusFrame = requestAnimationFrame(updateCarouselFocus);
 }
 
 async function showCityMap(place) {
@@ -261,19 +200,28 @@ async function showCityMap(place) {
   if (typeof cityMap.whenStyleReady === 'function') await cityMap.whenStyleReady();
 }
 
-async function tick(snapshot, token) {
-  resetCityAlerts();
-  await Promise.all(TILES.filter((spec) => tileVisible(spec)).map(async (spec) => {
-    const article = document.getElementById(spec.id);
-    try {
-      const data = await loadTile(spec);
-      if (token !== gen) return;
-      render(article, data);
-    } catch (err) {
-      if (token !== gen) return;
-      fail(article, err, snapshot[spec.id]);
-    }
-  }));
+async function loadCard(spec, snapshot, token) {
+  try {
+    const data = await loadTile(spec);
+    if (token !== gen) return;
+    render(data);
+  } catch (err) {
+    if (token !== gen) return;
+    fail(err, snapshot[spec.id]);
+  }
+}
+
+async function showCard(id, snapshot, { emerge = true } = {}) {
+  const spec = specById(id);
+  cardId = spec.id;
+  lastKey = '';
+  resetSheet(spec);
+  const row = snapshot[spec.id];
+  if (row && !row.error) render(row);
+  if (emerge) emergeSheet();
+  void showRegionOnMap(tileRegion(spec.id, PLACE));
+  const token = ++gen;
+  await loadCard(spec, snapshot, token);
 }
 
 async function showCity(id, all) {
@@ -281,47 +229,44 @@ async function showCity(id, all) {
   setCity(cityId);
   resetCityAlerts();
   paintTabs();
-  paintTiles();
-  focusId = '';
-  snapTile(visibleTiles()[0]);
   void showCityMap(PLACE);
-  resetBoard();
-  const token = ++gen;
-  const snapshot = snapshotFor(all, cityId);
-  for (const spec of TILES.filter((spec) => tileVisible(spec))) {
-    const row = snapshot[spec.id];
-    if (row && !row.error) render(document.getElementById(spec.id), row);
-  }
   if (location.hash.slice(1) !== cityId) history.replaceState(null, '', `#${cityId}`);
-  snapTile(visibleTiles()[0]);
-  queueCarouselFocus();
-  await tick(snapshot, token);
+  const snapshot = snapshotFor(all, cityId);
+  const nextId = nextRandomTile(cityCardIds(), '');
+  await showCard(nextId, snapshot);
 }
 
-for (const spec of TILES) mount(spec);
+async function jumpRandom(all) {
+  const snapshot = snapshotFor(all, cityId);
+  const nextId = nextRandomTile(cityCardIds(), cardId);
+  await showCard(nextId, snapshot);
+}
+
 const snapshot = await readSnapshot();
 const hash = location.hash.slice(1);
 const start = CITY_IDS.includes(hash) ? hash : PLACE.id;
-tabs.addEventListener('click', (event) => {
+cityCurrent.addEventListener('click', () => setCityMenu(!cityMenuOpen()));
+cityToggle.addEventListener('click', () => setCityMenu(!cityMenuOpen()));
+cityMenu.addEventListener('click', (event) => {
   const button = event.target.closest('[data-city]');
   if (!button) return;
+  setCityMenu(false);
   void showCity(button.dataset.city, snapshot);
 });
-board.addEventListener('scroll', queueCarouselFocus, { passive: true });
-board.addEventListener('scrollend', () => snapTile(nearestTile()));
-board.addEventListener('wheel', (event) => {
-  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-  board.scrollLeft += event.deltaY;
-  event.preventDefault();
-}, { passive: false });
-board.addEventListener('click', (event) => {
-  const article = event.target.closest('.tile');
-  if (!article || article.hidden) return;
-  snapTile(article);
-  queueCarouselFocus();
+document.addEventListener('click', (event) => {
+  if (!cityMenuOpen() || tabs.contains(event.target)) return;
+  setCityMenu(false);
 });
-window.addEventListener('resize', queueCarouselFocus);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setCityMenu(false);
+});
+nextCard.addEventListener('click', () => {
+  void jumpRandom(snapshot);
+});
 await showCity(start, snapshot);
-timer = setInterval(() => tick(snapshotFor(snapshot, cityId), gen), 30_000);
+timer = setInterval(() => {
+  const spec = specById(cardId);
+  void loadCard(spec, snapshotFor(snapshot, cityId), gen);
+}, 30_000);
 void timer;
 void CITIES;
