@@ -551,6 +551,7 @@ async function loadRadar() {
     label: 'NEXRAD composite',
     citation: citeOf(rec),
     image: rec.url,
+    bounds: rec.bounds,
     t: rec.t,
     digits: 0,
   });
