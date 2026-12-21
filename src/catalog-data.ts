@@ -1427,9 +1427,38 @@ export const CATALOG_RAW = {
       "url": "https://safecast.org/"
     },
     "bucket": "safecastdata-us-west-2",
-    "prefix": "ingest/prd/s3raw/",
-    "list": "https://{bucket}.s3.us-west-2.amazonaws.com/",
-    "object": "https://{bucket}.s3.us-west-2.amazonaws.com/{key}"
+    "region": "us-west-2",
+    "prefix": "ingest/prd/s3raw/"
+  },
+  "s3": {
+    "citation": {
+      "provider": "s3",
+      "license": "bucket terms",
+      "attribution": "Amazon S3",
+      "url": "https://aws.amazon.com/s3/"
+    },
+    "region": "us-east-1",
+    "list": "https://{bucket}.s3.{region}.amazonaws.com/",
+    "object": "https://{bucket}.s3.{region}.amazonaws.com/{key}"
+  },
+  "worldpop": {
+    "citation": {
+      "provider": "worldpop",
+      "license": "CC BY 4.0",
+      "attribution": "WorldPop / University of Southampton",
+      "url": "https://www.worldpop.org/"
+    },
+    "constrained": "https://data.worldpop.org/GIS/Population/Global_2000_2020_Constrained/{year}/BSGM/{iso3}/{iso3Lower}_ppp_{year}_constrained.tif"
+  },
+  "fcc": {
+    "citation": {
+      "provider": "fcc",
+      "license": "public domain (US Government work)",
+      "attribution": "Federal Communications Commission",
+      "url": "https://www.fcc.gov/"
+    },
+    "tvQuery": "https://transition.fcc.gov/fcc-bin/tvq?state=&call=&city=&chan=2&cha2=69&serv=DTV&facid=&list=4&size=9",
+    "fmQuery": "https://transition.fcc.gov/fcc-bin/fmq?state=&freq=88.0&fre2=107.9&serv=FM&facid=&list=4&size=9"
   },
   "mobilityDatabase": {
     "citation": {
@@ -3214,7 +3243,58 @@ export const CAPABILITIES_RAW = [
     "query": [
       "dayIso",
       "bucket",
-      "prefix"
+      "prefix",
+      "region"
+    ]
+  },
+  {
+    "id": "safecast-air-object",
+    "kind": "primitive",
+    "fn": "fetchSafecastAirObject",
+    "name": "Raw Safecast Air ingest object text",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "safecastAir"
+    ],
+    "returns": "string",
+    "query": [
+      "key",
+      "bucket",
+      "region"
+    ]
+  },
+  {
+    "id": "safecast-air-scan",
+    "kind": "primitive",
+    "fn": "safecastAirScanStartDay",
+    "name": "Newest populated Safecast Air ingest day probe",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "safecastAir"
+    ],
+    "returns": "string",
+    "query": [
+      "scanFrom",
+      "earliestYear",
+      "bucket",
+      "prefix",
+      "region"
     ]
   },
   {
@@ -3394,5 +3474,84 @@ export const CAPABILITIES_RAW = [
     "query": [
       "url"
     ]
+  },
+  {
+    "id": "cdc-svi-csv",
+    "kind": "primitive",
+    "fn": "fetchCdcSviCsv",
+    "name": "CDC/ATSDR Social Vulnerability Index US CSV",
+    "tags": [
+      "civic",
+      "past",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "cdcSvi"
+    ],
+    "returns": "string",
+    "query": []
+  },
+  {
+    "id": "worldpop-raster",
+    "kind": "primitive",
+    "fn": "fetchWorldPopRaster",
+    "name": "WorldPop constrained population GeoTIFF",
+    "tags": [
+      "civic",
+      "past",
+      "country"
+    ],
+    "basis": [
+      "estimated"
+    ],
+    "providers": [
+      "worldpop"
+    ],
+    "returns": "Buffer",
+    "query": [
+      "iso3",
+      "year"
+    ]
+  },
+  {
+    "id": "fcc-tv-query",
+    "kind": "primitive",
+    "fn": "fetchFccTvQuery",
+    "name": "FCC nationwide DTV query export",
+    "tags": [
+      "civic",
+      "present",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "fcc"
+    ],
+    "returns": "string",
+    "query": []
+  },
+  {
+    "id": "fcc-fm-query",
+    "kind": "primitive",
+    "fn": "fetchFccFmQuery",
+    "name": "FCC nationwide FM query export",
+    "tags": [
+      "civic",
+      "present",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "fcc"
+    ],
+    "returns": "string",
+    "query": []
   }
 ] as const;

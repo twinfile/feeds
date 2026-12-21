@@ -126,3 +126,20 @@ export async function fetchZipCentroidsCsv(io: FeedIo = {}): Promise<string> {
 export function cdcSviCsvUrls(): string[] {
   return [SOURCES.cdcSvi.csv, SOURCES.cdcSvi.csvApi];
 }
+
+/** CDC/ATSDR SVI 2022 US tract CSV from the public archive mirrors. */
+export async function fetchCdcSviCsv(io: FeedIo = {}): Promise<string> {
+  const failures: string[] = [];
+  for (const url of cdcSviCsvUrls()) {
+    try {
+      return await getText(url, {
+        ...io,
+        timeoutMs: io.timeoutMs ?? 120_000,
+        maxBytes: io.maxBytes ?? 80_000_000,
+      });
+    } catch (err) {
+      failures.push(`${url} (${err instanceof Error ? err.message : String(err)})`);
+    }
+  }
+  throw new FeedError(`CDC SVI CSV download failed: ${failures.join('; ')}`, 'cdcSvi');
+}

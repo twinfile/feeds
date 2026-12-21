@@ -10,6 +10,7 @@ export interface S3ListPage {
 export interface S3ListQuery extends FeedIo {
   bucket: string;
   prefix: string;
+  region?: string;
   maxKeys?: number;
   continuationToken?: string;
   listUrl?: string;
@@ -23,13 +24,21 @@ function parseContinuationToken(xml: string): string | undefined {
   return xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/)?.[1];
 }
 
-function defaultListUrl(bucket: string): string {
-  return fill(SOURCES.safecastAir.list, { bucket }, false);
+function regionOf(region?: string): string {
+  return region?.trim() || String(SOURCES.s3.region);
+}
+
+export function s3ListUrl(bucket: string, region?: string): string {
+  return fill(SOURCES.s3.list, { bucket, region: regionOf(region) }, false);
+}
+
+export function s3ObjectUrl(bucket: string, key: string, region?: string): string {
+  return fill(SOURCES.s3.object, { bucket, region: regionOf(region), key: key.replace(/^\/+/, '') }, false);
 }
 
 /** One ListObjectsV2 page from a public S3 bucket. */
 export async function listS3ObjectPage(query: S3ListQuery): Promise<S3ListPage> {
-  const url = withQuery(query.listUrl ?? defaultListUrl(query.bucket), {
+  const url = withQuery(query.listUrl ?? s3ListUrl(query.bucket, query.region), {
     'list-type': '2',
     prefix: query.prefix,
     'max-keys': query.maxKeys ?? 1000,
