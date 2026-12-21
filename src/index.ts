@@ -3,7 +3,7 @@ export type { WeatherCondition, WeatherDay, WeatherForecast, WeatherHour, Weathe
 export type { AlertSeverity, StormReport, WeatherAlert } from './types/alerts.js';
 export type { Fire, Quake, SpaceFlare, SpaceScales, SpaceWeather } from './types/hazards.js';
 export type { Holiday } from './types/calendar.js';
-export type { Aircraft, AircraftSnapshot, AirportSite, AirHour, AirMonitor, AirNowArea, AirNowHour, AirNowSite, AirQuality, RadiationReading } from './types/air.js';
+export type { Aircraft, AircraftSnapshot, AirportSite, AirHour, AirMonitor, AirNowArea, AirNowHour, AirNowSite, AirQuality, RadiationReading, SafecastAirReading } from './types/air.js';
 export type { HarborCurrent, HarborCurrentSample, HarborWind, HarborWindSample, RiverFloodGauge, RiverGauge, RiverStageSample, Tide, TideDatums, TideFloodLevels, TideHighLow, TidePredictions, TideSample, WaterGauge, WaterReading, WaterTemperature, WaterTempSample } from './types/water.js';
 export type { ClimateDay, ClimateNormals } from './types/climate.js';
 export type { RadarComposite, RadarFrame } from './types/radar.js';
@@ -42,7 +42,18 @@ export { fetchMusicBrainzEvents, fetchMusicBrainzJson, musicBrainzEventSearchUrl
 export { airQuality, type AirQualityQuery } from './air/open-meteo.js';
 export { airNowAreas, airNowHourStamp, airNowMonitors, parseAirNowAreas, parseAirNowHourly, parseAirNowSites, type AirNowAreasQuery, type AirNowMonitorsQuery } from './air/airnow.js';
 export { fetchSafecastMeasurements, radiation, type RadiationQuery, type SafecastMeasurementsQuery } from './air/safecast.js';
-export { fetchSafecastAirObject, listSafecastAirDayKeys, safecastAirObjectUrl, type SafecastAirListQuery } from './air/safecast-air.js';
+export {
+  fetchSafecastAirObject,
+  listSafecastAirDayKeys,
+  normalizeSafecastAirPayload,
+  parseSafecastAirObject,
+  resolveSafecastAirParameter,
+  SAFECAST_AIR_PM25_FIELDS,
+  safecastAirDayPrefix,
+  safecastAirObjectUrl,
+  safecastAirScanStartDay,
+  type SafecastAirListQuery,
+} from './air/safecast-air.js';
 export { fetchOpenAqLatest, type OpenAqLatestQuery } from './air/openaq.js';
 export { harborCurrent, harborWind, tide, tideDatums, tideFloodLevels, tideLevel, tidePredictions, waterTemperature, type TideLevelQuery, type TidePredictionsQuery, type TideQuery, type TideStationQuery } from './water/coops.js';
 export { riverGauge, riverGauges, type RiverGaugeQuery, type RiverGaugesQuery } from './water/nwps.js';
@@ -63,11 +74,14 @@ export { ndbcLatest, ndbcStation, type NdbcQuery } from './water/ndbc.js';
 export { neracoosPlatforms, type NeracoosQuery } from './water/neracoos.js';
 export { arcgisFeatures, fetchArcgisGeoJson, type ArcgisGeoJsonQuery, type ArcgisQuery } from './civic/arcgis.js';
 export { fetchSourceCoopBytes, fetchSourceCoopJson, listSourceCoopKeys, sourceCoopListUrl, sourceCoopObjectUrl, type SourceCoopListQuery } from './civic/source-coop.js';
-export { listS3ObjectKeys, listS3ObjectPage, type S3ListPage, type S3ListQuery } from './civic/s3.js';
+export { listS3ObjectKeys, listS3ObjectPage, s3ListUrl, s3ObjectUrl, type S3ListPage, type S3ListQuery } from './civic/s3.js';
+export { fetchWorldPopRaster, normalizeWorldPopIso3, worldPopRasterUrl, type WorldPopRasterQuery } from './civic/worldpop.js';
+export { fccFmQueryUrl, fccTvQueryUrl, fetchFccFmQuery, fetchFccTvQuery } from './civic/fcc.js';
 export {
   buildCensusAcsUrl,
   buildCensusPepUrl,
   cdcSviCsvUrls,
+  fetchCdcSviCsv,
   censusAcs5Url,
   censusGeocoderUrl,
   censusPepComponentsUrl,

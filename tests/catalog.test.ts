@@ -24,6 +24,9 @@ describe('source catalog', () => {
     expect(SOURCES.mobilityDatabase.feedsCsv).toContain('mobilitydatabase');
     expect(SOURCES.census.acs5).toContain('{year}');
     expect(SOURCES.lodes.wac).toContain('{state}');
+    expect(SOURCES.s3.list).toContain('{bucket}');
+    expect(SOURCES.worldpop.constrained).toContain('{iso3}');
+    expect(SOURCES.fcc.tvQuery).toContain('tvq');
   });
 
   it('keeps source URLs out of library code', () => {

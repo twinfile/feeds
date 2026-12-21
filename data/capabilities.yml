@@ -736,7 +736,27 @@
   basis: [observed]
   providers: [safecastAir]
   returns: string[]
-  query: [dayIso, bucket, prefix]
+  query: [dayIso, bucket, prefix, region]
+
+- id: safecast-air-object
+  kind: primitive
+  fn: fetchSafecastAirObject
+  name: Raw Safecast Air ingest object text
+  tags: [air, past, present, world]
+  basis: [observed]
+  providers: [safecastAir]
+  returns: string
+  query: [key, bucket, region]
+
+- id: safecast-air-scan
+  kind: primitive
+  fn: safecastAirScanStartDay
+  name: Newest populated Safecast Air ingest day probe
+  tags: [air, past, present, world]
+  basis: [observed]
+  providers: [safecastAir]
+  returns: string
+  query: [scanFrom, earliestYear, bucket, prefix, region]
 
 - id: gtfs-zip
   kind: primitive
@@ -817,3 +837,43 @@
   providers: [irs]
   returns: string
   query: [url]
+
+- id: cdc-svi-csv
+  kind: primitive
+  fn: fetchCdcSviCsv
+  name: CDC/ATSDR Social Vulnerability Index US CSV
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [cdcSvi]
+  returns: string
+  query: []
+
+- id: worldpop-raster
+  kind: primitive
+  fn: fetchWorldPopRaster
+  name: WorldPop constrained population GeoTIFF
+  tags: [civic, past, country]
+  basis: [estimated]
+  providers: [worldpop]
+  returns: Buffer
+  query: [iso3, year]
+
+- id: fcc-tv-query
+  kind: primitive
+  fn: fetchFccTvQuery
+  name: FCC nationwide DTV query export
+  tags: [civic, present, country]
+  basis: [historical]
+  providers: [fcc]
+  returns: string
+  query: []
+
+- id: fcc-fm-query
+  kind: primitive
+  fn: fetchFccFmQuery
+  name: FCC nationwide FM query export
+  tags: [civic, present, country]
+  basis: [historical]
+  providers: [fcc]
+  returns: string
+  query: []
