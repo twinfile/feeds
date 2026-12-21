@@ -10,7 +10,11 @@ export function textResponse(body: string, status = 200): Response {
   return new Response(body, { status, headers: { 'content-type': 'text/plain' } });
 }
 
-export function mockIo(routes: Record<string, unknown | string | ((url: string) => unknown | string | Response)>): FeedIo {
+export function bytesResponse(body: Buffer | Uint8Array, status = 200): Response {
+  return new Response(body, { status, headers: { 'content-type': 'application/octet-stream' } });
+}
+
+export function mockIo(routes: Record<string, unknown | string | Buffer | Uint8Array | ((url: string) => unknown | string | Buffer | Uint8Array | Response)>): FeedIo {
   return {
     now: () => NOW,
     fetch: async (input) => {
@@ -20,6 +24,7 @@ export function mockIo(routes: Record<string, unknown | string | ((url: string) 
       const value = routes[match];
       const body = typeof value === 'function' ? value(url) : value;
       if (body instanceof Response) return body;
+      if (Buffer.isBuffer(body) || body instanceof Uint8Array) return bytesResponse(body);
       if (typeof body === 'string') return textResponse(body);
       return jsonResponse(body);
     },

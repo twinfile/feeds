@@ -367,3 +367,573 @@
   providers: [gbfs]
   returns: BikeStation[]
   query: [infoUrl, statusUrl, bounds]
+
+- id: vehicle-positions
+  kind: capability
+  fn: vehiclePositions
+  name: GTFS-realtime vehicle positions
+  tags: [transit, present, bounds]
+  basis: [observed]
+  providers: [gtfsRt]
+  returns: TransitVehicle[]
+  query: [url, bounds]
+
+- id: trip-updates
+  kind: capability
+  fn: tripUpdates
+  name: GTFS-realtime trip updates
+  tags: [transit, present, future]
+  basis: [estimated]
+  providers: [gtfsRt]
+  returns: TransitTripUpdate[]
+  query: [url]
+
+- id: gtfs-stops
+  kind: capability
+  fn: gtfsStops
+  name: GTFS stops from a published zip
+  tags: [transit, present, bounds]
+  basis: [scheduled]
+  providers: [gtfs]
+  returns: GtfsStop[]
+  query: [url, bounds]
+
+- id: gtfs-routes
+  kind: capability
+  fn: gtfsRoutes
+  name: GTFS routes from a published zip
+  tags: [transit, present]
+  basis: [scheduled]
+  providers: [gtfs]
+  returns: GtfsRoute
+  query: [url]
+
+- id: aircraft-adsb-fi
+  kind: capability
+  fn: adsbFiAircraft
+  name: ADS-B aircraft around a point from adsb.fi
+  tags: [aviation, present, point]
+  basis: [observed]
+  providers: [adsbFi]
+  returns: AircraftSnapshot
+  query: [lat, lon, nm]
+
+- id: aircraft-adsb-lol
+  kind: capability
+  fn: adsbLolAircraft
+  name: ADS-B aircraft around a point from adsb.lol
+  tags: [aviation, present, point]
+  basis: [observed]
+  providers: [adsbLol]
+  returns: AircraftSnapshot
+  query: [lat, lon, nm, apiKey]
+
+- id: vessels-openwaters
+  kind: capability
+  fn: openWatersVessels
+  name: AIS vessel snapshot from Open Waters
+  tags: [sea, present, bounds]
+  basis: [observed]
+  providers: [openwaters]
+  returns: Vessel[]
+  query: [bounds, token]
+
+- id: vessels-aishub
+  kind: capability
+  fn: aisHubVessels
+  name: AIS vessel snapshot from AISHub
+  tags: [sea, present, bounds]
+  basis: [observed]
+  providers: [aishub]
+  returns: Vessel[]
+  query: [bounds, username]
+
+- id: wildlife-inaturalist
+  kind: capability
+  fn: inaturalistObservations
+  name: Recent iNaturalist observations in bounds
+  tags: [wildlife, past, present, bounds]
+  basis: [observed]
+  providers: [inaturalist]
+  returns: WildlifeObservation[]
+  query: [bounds, days, maxAgeMs]
+
+- id: wildlife-ebird
+  kind: capability
+  fn: ebirdObservations
+  name: Recent eBird observations around a point
+  tags: [wildlife, past, present, point, bounds]
+  basis: [observed]
+  providers: [ebird]
+  returns: WildlifeObservation[]
+  query: [at, tz, apiKey, bounds, distKm]
+
+- id: orbital-elements
+  kind: capability
+  fn: celestrakElements
+  name: CelesTrak general perturbations element sets
+  tags: [space, present, world]
+  basis: [estimated]
+  providers: [celestrak]
+  returns: OrbitalElements[]
+  query: [groups, maxAgeMs]
+
+- id: close-approaches
+  kind: capability
+  fn: jplCloseApproaches
+  name: JPL near-Earth close approaches
+  tags: [space, present, future, world]
+  basis: [estimated]
+  providers: [jpl]
+  returns: CloseApproach[]
+  query: [days, distMaxAu]
+
+- id: upcoming-launches
+  kind: capability
+  fn: upcomingLaunches
+  name: Upcoming orbital launches
+  tags: [space, future, world]
+  basis: [scheduled]
+  providers: [launchLibrary]
+  returns: Launch[]
+  query: [limit]
+
+- id: ndbc-station
+  kind: capability
+  fn: ndbcStation
+  name: NDBC realtime observations for one station
+  tags: [sea, present, station]
+  basis: [observed]
+  providers: [ndbc]
+  returns: BuoyObservation[]
+  query: [station, maxAgeMs]
+
+- id: ndbc-latest
+  kind: capability
+  fn: ndbcLatest
+  name: Latest NDBC observations in bounds
+  tags: [sea, present, bounds]
+  basis: [observed]
+  providers: [ndbc]
+  returns: BuoyObservation[]
+  query: [bounds, maxAgeMs, skipIds]
+
+- id: neracoos-platforms
+  kind: capability
+  fn: neracoosPlatforms
+  name: NERACOOS platform observations
+  tags: [sea, present, bounds]
+  basis: [observed]
+  providers: [neracoos]
+  returns: PlatformObservation[]
+  query: [bounds, maxAgeMs, skipIds]
+
+- id: arcgis-features
+  kind: capability
+  fn: arcgisFeatures
+  name: ArcGIS feature query
+  tags: [civic, present, bounds]
+  basis: [observed]
+  providers: [arcgis]
+  returns: GisFeature[]
+  query: [url, source, layer, bounds]
+
+- id: caltrans-closures
+  kind: capability
+  fn: caltransClosures
+  name: Caltrans lane and road closures
+  tags: [roads, present, future, bounds]
+  basis: [observed, scheduled]
+  providers: [caltrans]
+  returns: RoadClosure[]
+  query: [url, tz, bounds]
+
+- id: ipaws-alerts
+  kind: capability
+  fn: ipawsAlerts
+  name: Archived IPAWS alerts
+  tags: [alerts, past, present, country]
+  basis: [observed]
+  providers: [ipaws]
+  returns: WeatherAlert[]
+  query: [days]
+
+- id: our-airports
+  kind: primitive
+  fn: ourAirports
+  name: OurAirports medium and large airport sites
+  tags: [aviation, present, world]
+  basis: [historical]
+  providers: [ourAirports]
+  returns: AirportSite
+  query: []
+
+- id: vrs-airlines
+  kind: primitive
+  fn: vrsAirlines
+  name: Virtual Radar Server airline names
+  tags: [aviation, present, world]
+  basis: [historical]
+  providers: [vrs]
+  returns: string
+  query: []
+
+- id: vrs-routes
+  kind: primitive
+  fn: vrsAirlineRoutes
+  name: Virtual Radar Server callsign routes
+  tags: [aviation, present, world]
+  basis: [scheduled]
+  providers: [vrs]
+  returns: string
+  query: [icao]
+
+- id: ipaws-archive
+  kind: primitive
+  fn: fetchIpawsArchive
+  name: Raw OpenFEMA IPAWS archive page
+  tags: [alerts, past, present]
+  basis: [observed, historical]
+  providers: [ipaws]
+  returns: object
+  query: [filter, skip, top, orderby, select]
+
+- id: safecast-measurements
+  kind: primitive
+  fn: fetchSafecastMeasurements
+  name: Raw Safecast measurement page
+  tags: [radiation, present, point]
+  basis: [observed]
+  providers: [safecast]
+  returns: object
+  query: [capturedAfter, page, limit, at, distanceM]
+
+- id: firms-area-csv
+  kind: primitive
+  fn: fetchFirmsAreaCsv
+  name: FIRMS area CSV for a map key and dataset
+  tags: [hazards, present, bounds, world]
+  basis: [observed]
+  providers: [firms]
+  returns: string
+  query: [mapKey, dataset, area, dayRange, startDate]
+
+- id: emsc-fdsn
+  kind: primitive
+  fn: fetchEmscFdsn
+  name: Raw EMSC FDSN event query
+  tags: [hazards, past, present, world]
+  basis: [observed, historical]
+  providers: [emsc]
+  returns: object
+  query: [start, end, minMagnitude, limit, offset]
+
+- id: usgs-volcano
+  kind: primitive
+  fn: fetchUsgsVolcanoNotifications
+  name: Raw USGS volcano notifications
+  tags: [hazards, present]
+  basis: [observed]
+  providers: [usgs]
+  returns: object
+  query: []
+
+- id: gdacs-events
+  kind: primitive
+  fn: fetchGdacsEvents
+  name: Raw GDACS event-list page
+  tags: [hazards, past, present, world]
+  basis: [observed, estimated]
+  providers: [gdacs]
+  returns: object
+  query: [fromDate, toDate, eventTypes, pageSize, pageNumber]
+
+- id: openaq-latest
+  kind: primitive
+  fn: fetchOpenAqLatest
+  name: Raw OpenAQ latest measurements
+  tags: [air, present, world]
+  basis: [observed]
+  providers: [openaq]
+  returns: object
+  query: [parameter, limit]
+
+- id: meteoalarm-warnings
+  kind: primitive
+  fn: fetchMeteoAlarmWarnings
+  name: Raw MeteoAlarm country warnings
+  tags: [alerts, present, country]
+  basis: [estimated]
+  providers: [meteoalarm]
+  returns: object
+  query: [country]
+
+- id: arcgis-geojson
+  kind: primitive
+  fn: fetchArcgisGeoJson
+  name: Raw ArcGIS GeoJSON query
+  tags: [civic, present, bounds]
+  basis: [observed]
+  providers: [arcgis]
+  returns: object
+  query: [url, where, outFields, resultRecordCount, resultOffset]
+
+- id: glofas-alerts
+  kind: primitive
+  fn: fetchGlofasAlerts
+  name: Raw GloFAS WFS flood alerts
+  tags: [hazards, present, world]
+  basis: [estimated]
+  providers: [glofas]
+  returns: object
+  query: []
+
+- id: hurrevac-advisories
+  kind: primitive
+  fn: fetchHurrevacStormAdvisories
+  name: Raw HURREVAC storm advisory JSON
+  tags: [hazards, past, present, world]
+  basis: [observed, historical]
+  providers: [hurrevac, sourceCoop]
+  returns: object
+  query: [stormId]
+
+- id: storm-events-csv
+  kind: primitive
+  fn: fetchStormEventsCsv
+  name: NOAA storm-events CSV for one year
+  tags: [hazards, past, country]
+  basis: [historical]
+  providers: [nceiStormEvents, sourceCoop]
+  returns: string
+  query: [year]
+
+- id: sportsdb-json
+  kind: primitive
+  fn: fetchTheSportsDbJson
+  name: Raw TheSportsDB JSON
+  tags: [calendar, past, present, future, world]
+  basis: [scheduled]
+  providers: [thesportsdb]
+  returns: object
+  query: [pathname, apiKey]
+
+- id: musicbrainz-events
+  kind: primitive
+  fn: fetchMusicBrainzEvents
+  name: MusicBrainz concert and festival search page
+  tags: [calendar, past, present, country]
+  basis: [scheduled]
+  providers: [musicbrainz]
+  returns: object
+  query: [year, country, limit, offset]
+
+- id: safecast-air-day
+  kind: primitive
+  fn: listSafecastAirDayKeys
+  name: Safecast Air ingest object keys for one day
+  tags: [air, past, present, world]
+  basis: [observed]
+  providers: [safecastAir]
+  returns: string[]
+  query: [dayIso, bucket, prefix, region]
+
+- id: safecast-air-object
+  kind: primitive
+  fn: fetchSafecastAirObject
+  name: Raw Safecast Air ingest object text
+  tags: [air, past, present, world]
+  basis: [observed]
+  providers: [safecastAir]
+  returns: string
+  query: [key, bucket, region]
+
+- id: safecast-air-scan
+  kind: primitive
+  fn: safecastAirScanStartDay
+  name: Newest populated Safecast Air ingest day probe
+  tags: [air, past, present, world]
+  basis: [observed]
+  providers: [safecastAir]
+  returns: string
+  query: [scanFrom, earliestYear, bucket, prefix, region]
+
+- id: gtfs-zip
+  kind: primitive
+  fn: fetchGtfsZip
+  name: GTFS static zip bytes
+  tags: [transit, present]
+  basis: [scheduled]
+  providers: [gtfs]
+  returns: Buffer
+  query: [url, agency, slug]
+
+- id: mobility-database-csv
+  kind: primitive
+  fn: fetchMobilityDatabaseCsv
+  name: Mobility Database feeds CSV
+  tags: [transit, present, world]
+  basis: [historical]
+  providers: [mobilityDatabase]
+  returns: string
+  query: []
+
+- id: meteoalarm-geometry
+  kind: primitive
+  fn: fetchMeteoAlarmAreaGeometry
+  name: MeteoAlarm area GeoJSON
+  tags: [alerts, present, areas]
+  basis: [estimated]
+  providers: [meteoalarm]
+  returns: string
+  query: [kind, code]
+
+- id: zip-demographics
+  kind: capability
+  fn: zipDemographics
+  name: ACS 5-year demographics for a ZIP
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: ZipDemographics
+  query: [zip, apiKey, year]
+
+- id: county-pep-migration
+  kind: capability
+  fn: countyPepMigration
+  name: Census PEP county net migration
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: CountyPepMigration[]
+  query: [apiKey, vintage]
+
+- id: county-acs-mobility
+  kind: capability
+  fn: countyAcsMobility
+  name: ACS B07003 county mobility
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: CountyAcsMobility[]
+  query: [apiKey, year]
+
+- id: county-irs-migration
+  kind: capability
+  fn: countyIrsMigration
+  name: IRS SOI county tax-return migration
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [irs]
+  returns: CountyIrsMigration[]
+  query: [vintage]
+
+- id: county-lodes-jobs
+  kind: capability
+  fn: countyLodesJobs
+  name: LODES workplace jobs by county
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [lodes]
+  returns: CountyLodesJobs[]
+  query: [year, states]
+
+- id: svi-tracts
+  kind: capability
+  fn: sviTracts
+  name: CDC/ATSDR Social Vulnerability Index tracts
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [cdcSvi]
+  returns: SviTract[]
+  query: []
+
+- id: census-acs
+  kind: primitive
+  fn: fetchCensusAcs
+  name: Census ACS 5-year table
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: object
+  query: [get, for, in, apiKey, year]
+
+- id: census-pep
+  kind: primitive
+  fn: fetchCensusPep
+  name: Census PEP components table
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: object
+  query: [get, for, in, apiKey, vintage]
+
+- id: census-geocode
+  kind: primitive
+  fn: fetchCensusGeocode
+  name: Census tract geocoder for a coordinate
+  tags: [civic, present, point]
+  basis: [observed]
+  providers: [census]
+  returns: object
+  query: [lng, lat]
+
+- id: lodes-wac
+  kind: primitive
+  fn: fetchLodesWac
+  name: LODES workplace area characteristic gzip
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [lodes]
+  returns: Buffer
+  query: [stateAbbr, year]
+
+- id: irs-csv
+  kind: primitive
+  fn: fetchIrsCsv
+  name: IRS SOI county migration CSV
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [irs]
+  returns: string
+  query: [url]
+
+- id: cdc-svi-csv
+  kind: primitive
+  fn: fetchCdcSviCsv
+  name: CDC/ATSDR Social Vulnerability Index US CSV
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [cdcSvi]
+  returns: string
+  query: []
+
+- id: worldpop-raster
+  kind: primitive
+  fn: fetchWorldPopRaster
+  name: WorldPop constrained population GeoTIFF
+  tags: [civic, past, country]
+  basis: [estimated]
+  providers: [worldpop]
+  returns: Buffer
+  query: [iso3, year]
+
+- id: fcc-tv-query
+  kind: primitive
+  fn: fetchFccTvQuery
+  name: FCC nationwide DTV query export
+  tags: [civic, present, country]
+  basis: [historical]
+  providers: [fcc]
+  returns: string
+  query: []
+
+- id: fcc-fm-query
+  kind: primitive
+  fn: fetchFccFmQuery
+  name: FCC nationwide FM query export
+  tags: [civic, present, country]
+  basis: [historical]
+  providers: [fcc]
+  returns: string
+  query: []

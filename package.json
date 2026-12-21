@@ -1,7 +1,7 @@
 {
   "name": "@twinfile/feeds",
-  "version": "0.1.0",
-  "description": "Provider-agnostic public data access for weather, alerts, and hazards",
+  "version": "0.2.10",
+  "description": "Provider-agnostic public data access for sensor and civic feeds",
   "license": "MIT",
   "type": "module",
   "packageManager": "yarn@4.9.2",
@@ -35,16 +35,21 @@
     "build": "tsc -p tsconfig.build.json",
     "pages": "yarn catalog && yarn build && node scripts/build-pages.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
-    "test": "vitest run",
-    "test:agent": "vitest run",
+    "test": "yarn build && vitest run",
+    "test:agent": "yarn build && vitest run",
     "prepublishOnly": "yarn build"
   },
   "dependencies": {
     "zod": "^4.1.11"
   },
   "devDependencies": {
+    "@local-hosting/logger": "^0.1.10",
+    "@local-hosting/waystone": "^0.5.7",
+    "@types/d3": "^7",
     "@types/node": "^24.0.0",
+    "d3": "^7.9.2",
     "esbuild": "^0.28.2",
+    "lucide": "^1.94.0",
     "typescript": "^5.8.2",
     "vitest": "^4.1.12",
     "yaml": "^2.9.1"

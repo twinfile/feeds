@@ -41,11 +41,12 @@ describe('shared providers', () => {
     const air = await airQuality({
       at,
       ...mockIo({
-        'air-quality-api.open-meteo.com': { current: { time: 1797789600, us_aqi: 42, pm2_5: 8.1, pm10: 12, ozone: 30, nitrogen_dioxide: 11, dust: 1, aerosol_optical_depth: 0.1, uv_index: 2, uv_index_clear_sky: 3 }, hourly: { uv_index: [1, 4, 2] } },
+        'air-quality-api.open-meteo.com': { current: { time: 1797789600, us_aqi: 42, pm2_5: 8.1, pm10: 12, ozone: 30, nitrogen_dioxide: 11, dust: 1, aerosol_optical_depth: 0.1, uv_index: 2, uv_index_clear_sky: 3 }, hourly: { time: [1797786000, 1797789600, 1797793200], us_aqi: [40, 42, 44], pm2_5: [7.4, 8.1, 8.6], uv_index: [1, 4, 2] } },
       }),
     });
     expect(air.aqi).toBe(42);
     expect(air.uvMaxToday).toBe(4);
+    expect(air.hourly?.map((row) => row.aqi)).toEqual([40, 42, 44]);
     const daily = await fetchOpenMeteoDailyArchive({
       at,
       startDate: '2026-01-01',

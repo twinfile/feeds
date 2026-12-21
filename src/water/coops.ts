@@ -5,7 +5,7 @@ import { getJson, nowOf } from '../http.js';
 import { compact, round, ts } from '../parse.js';
 import type { FeedIo } from '../types/record.js';
 import type {
-  HarborCurrent, HarborWind, Tide, TideDatums, TideFloodLevels, TideHighLow, TidePredictions, TideSample, WaterTemperature,
+  HarborCurrent, HarborCurrentSample, HarborWind, HarborWindSample, Tide, TideDatums, TideFloodLevels, TideHighLow, TidePredictions, TideSample, WaterTemperature, WaterTempSample,
 } from '../types/water.js';
 
 const FT = 0.3048;
@@ -153,41 +153,60 @@ export async function tidePredictions(query: TidePredictionsQuery): Promise<Tide
   };
 }
 
+function numOrUndef(v: string | undefined): number | undefined {
+  return v == null || v === '' ? undefined : Number(v);
+}
+
 export async function waterTemperature(query: TideStationQuery): Promise<WaterTemperature> {
   const station = String(query.station);
-  const raw = await getJson(coopsUrl({ station, product: 'water_temperature', date: 'latest' }), query) as { data?: { t?: string; v?: string }[] };
-  const row = raw.data?.[0];
-  const t = row?.t ? stamp(row.t) : undefined;
-  const valueC = row?.v == null || row.v === '' ? NaN : Number(row.v);
-  if (!t || !Number.isFinite(valueC)) throw new FeedError('no water temperature', 'noaa-coops');
-  return { id: `noaa-coops:wt:${station}`, t, basis: 'observed', citation: CITATIONS.coops, station, valueC };
+  const raw = await getJson(coopsUrl({ station, product: 'water_temperature', range: 24 }), query) as { data?: { t?: string; v?: string }[] };
+  const samples: WaterTempSample[] = [];
+  for (const row of raw.data ?? []) {
+    const t = row.t ? stamp(row.t) : undefined;
+    const valueC = numOrUndef(row.v);
+    if (!t || valueC == null || !Number.isFinite(valueC)) continue;
+    samples.push({ t, valueC });
+  }
+  const last = samples.at(-1);
+  if (!last) throw new FeedError('no water temperature', 'noaa-coops');
+  return { id: `noaa-coops:wt:${station}`, t: last.t, basis: 'observed', citation: CITATIONS.coops, station, valueC: last.valueC, samples };
 }
 
 export async function harborCurrent(query: TideStationQuery): Promise<HarborCurrent> {
   const station = String(query.station);
-  const raw = await getJson(coopsUrl({ station, product: 'currents', date: 'latest' }), query) as { data?: { t?: string; s?: string; d?: string }[]; error?: { message?: string } };
-  const row = raw.data?.[0];
-  const t = row?.t ? stamp(row.t) : undefined;
-  const speed = Number(row?.s), towardDeg = Number(row?.d);
-  if (!t || !Number.isFinite(speed) || !Number.isFinite(towardDeg)) throw new FeedError(raw.error?.message ?? 'no currents', 'noaa-coops');
-  return { id: `noaa-coops:cur:${station}`, t, basis: 'observed', citation: CITATIONS.coops, station, speedMps: speed / 100, towardDeg };
+  const raw = await getJson(coopsUrl({ station, product: 'currents', range: 24 }), query) as { data?: { t?: string; s?: string; d?: string }[]; error?: { message?: string } };
+  const samples: HarborCurrentSample[] = [];
+  for (const row of raw.data ?? []) {
+    const t = row.t ? stamp(row.t) : undefined;
+    const speed = numOrUndef(row.s), towardDeg = numOrUndef(row.d);
+    if (!t || speed == null || towardDeg == null || !Number.isFinite(speed) || !Number.isFinite(towardDeg)) continue;
+    samples.push({ t, speedMps: speed / 100, towardDeg });
+  }
+  const last = samples.at(-1);
+  if (!last) throw new FeedError(raw.error?.message ?? 'no currents', 'noaa-coops');
+  return { id: `noaa-coops:cur:${station}`, t: last.t, basis: 'observed', citation: CITATIONS.coops, station, speedMps: last.speedMps, towardDeg: last.towardDeg, samples };
 }
 
 export async function harborWind(query: TideStationQuery): Promise<HarborWind> {
   const station = String(query.station);
-  const raw = await getJson(coopsUrl({ station, product: 'wind', date: 'latest' }), query) as { data?: { t?: string; s?: string; g?: string; d?: string }[] };
-  const row = raw.data?.[0];
-  const t = row?.t ? stamp(row.t) : undefined;
-  if (!t) throw new FeedError('no wind', 'noaa-coops');
-  const num = (v: string | undefined) => (v == null || v === '' ? undefined : Number(v));
+  const raw = await getJson(coopsUrl({ station, product: 'wind', range: 24 }), query) as { data?: { t?: string; s?: string; g?: string; d?: string }[] };
+  const samples: HarborWindSample[] = [];
+  for (const row of raw.data ?? []) {
+    const t = row.t ? stamp(row.t) : undefined;
+    if (!t) continue;
+    samples.push(compact({ t, speedMps: numOrUndef(row.s), gustMps: numOrUndef(row.g), fromDeg: numOrUndef(row.d) }));
+  }
+  const last = samples.at(-1);
+  if (!last) throw new FeedError('no wind', 'noaa-coops');
   return compact({
     id: `noaa-coops:wind:${station}`,
-    t,
+    t: last.t,
     basis: 'observed',
     citation: CITATIONS.coops,
     station,
-    speedMps: num(row?.s),
-    gustMps: num(row?.g),
-    fromDeg: num(row?.d),
+    speedMps: last.speedMps,
+    gustMps: last.gustMps,
+    fromDeg: last.fromDeg,
+    samples,
   });
 }

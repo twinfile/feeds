@@ -5,18 +5,15 @@ import { FeedError } from './error.js';
 import type { Capability, CapabilityQuery, FeedKind, FeedTag, TagTaxonomy } from './types/capability.js';
 import type { Basis } from './types/record.js';
 
-const domainSchema = z.enum(['weather', 'air', 'water', 'alerts', 'hazards', 'space', 'radiation', 'calendar', 'transit']);
-const timeSchema = z.enum(['past', 'present', 'future']);
 const basisSchema = z.enum(['observed', 'estimated', 'scheduled', 'historical']);
-const placeSchema = z.enum(['point', 'bounds', 'station', 'zones', 'areas', 'country', 'world']);
 const kindSchema = z.enum(['capability', 'primitive']);
-const tagSchema = z.union([domainSchema, timeSchema, placeSchema]);
+const vocab = z.array(z.string().min(1)).min(1);
 
 const tagsSchema = z.object({
-  domain: z.array(domainSchema).min(1),
-  time: z.array(timeSchema).min(1),
+  domain: vocab,
+  time: vocab,
   basis: z.array(basisSchema).min(1),
-  place: z.array(placeSchema).min(1),
+  place: vocab,
   kind: z.array(kindSchema).min(1),
 });
 
@@ -25,7 +22,7 @@ const capabilitySchema = z.object({
   kind: kindSchema,
   fn: z.string().min(1),
   name: z.string().min(1),
-  tags: z.array(tagSchema).min(1),
+  tags: vocab,
   basis: z.array(basisSchema).min(1),
   providers: z.array(z.string().min(1)).min(1),
   returns: z.string().min(1),
@@ -35,7 +32,7 @@ const capabilitySchema = z.object({
 function loadTags(): TagTaxonomy {
   const parsed = tagsSchema.safeParse(TAGS_RAW);
   if (!parsed.success) throw new FeedError('data/tags.yml is missing or invalid', 'catalog');
-  return parsed.data;
+  return parsed.data as TagTaxonomy;
 }
 
 function providerIds(): Set<string> {
@@ -70,7 +67,7 @@ function loadCapabilities(tags: TagTaxonomy): Capability[] {
       throw new FeedError(`capability ${row.id} needs a time tag`, 'catalog');
     }
   }
-  return parsed.data;
+  return parsed.data as Capability[];
 }
 
 export const TAGS = loadTags();

@@ -38,6 +38,7 @@ export interface SpaceWeather extends RecordMeta {
   kp?: number;
   kpPeakNext36h?: number;
   kpPeakAt?: number;
+  kpSeries?: number[];
   probabilityOverhead?: number;
   probabilityNorth?: number;
   solarWindKmS?: number;

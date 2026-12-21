@@ -3,7 +3,7 @@ import { FeedError } from '../error.js';
 import { getJson, nowOf } from '../http.js';
 import { compact, round, ts } from '../parse.js';
 import type { Bounds, FeedIo } from '../types/record.js';
-import type { RiverFloodGauge, RiverGauge } from '../types/water.js';
+import type { RiverFloodGauge, RiverGauge, RiverStageSample } from '../types/water.js';
 
 const FT = 0.3048;
 
@@ -20,20 +20,43 @@ function meters(value: number, unit?: string): number {
   return unit === 'ft' ? value * FT : value;
 }
 
+async function stageSamples(query: RiverGaugeQuery): Promise<RiverStageSample[]> {
+  try {
+    const raw = await getJson(fill(SOURCES.nwps.stageflowObserved, { station: query.station }), query) as {
+      primaryUnits?: string;
+      data?: { validTime?: string; primary?: number }[];
+    };
+    const samples: RiverStageSample[] = [];
+    for (const row of raw.data ?? []) {
+      const t = ts(row.validTime);
+      const stage = Number(row.primary);
+      if (!t || !Number.isFinite(stage) || stage <= -999) continue;
+      samples.push({ t, stageFt: raw.primaryUnits === 'm' ? stage / FT : stage });
+    }
+    return samples;
+  } catch {
+    return [];
+  }
+}
+
 export async function riverGauge(query: RiverGaugeQuery): Promise<RiverGauge> {
-  const raw = await getJson(fill(SOURCES.nwps.gauge, { station: query.station }), query) as {
-    name?: string;
-    latitude?: number;
-    longitude?: number;
-    status?: { observed?: { validTime?: string; primary?: number; secondary?: number; floodCategory?: string } };
-    flood?: { categories?: Record<string, { stage?: number }> };
-  };
+  const [raw, samples] = await Promise.all([
+    getJson(fill(SOURCES.nwps.gauge, { station: query.station }), query) as Promise<{
+      name?: string;
+      latitude?: number;
+      longitude?: number;
+      status?: { observed?: { validTime?: string; primary?: number; secondary?: number; floodCategory?: string } };
+      flood?: { categories?: Record<string, { stage?: number }> };
+    }>,
+    stageSamples(query),
+  ]);
   const observed = raw.status?.observed;
   const t = ts(observed?.validTime);
   const stageFt = Number(observed?.primary);
   if (!t || !Number.isFinite(stageFt) || stageFt === -999) throw new FeedError(`${query.station} has no current stage`, 'nwps');
   const cats = raw.flood?.categories ?? {};
   const flow = Number(observed?.secondary);
+  const recent = samples.filter((row) => t - row.t <= 48 * 3600e3 && row.t <= t + 3600e3);
   return compact({
     id: `nwps:${query.station}`,
     t,
@@ -50,6 +73,7 @@ export async function riverGauge(query: RiverGaugeQuery): Promise<RiverGauge> {
     floodStageFt: Number(cats.minor?.stage) || undefined,
     moderateStageFt: Number(cats.moderate?.stage) || undefined,
     majorStageFt: Number(cats.major?.stage) || undefined,
+    samples: recent.length ? recent : undefined,
   });
 }
 

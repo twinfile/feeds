@@ -40,15 +40,35 @@ export interface TidePredictions extends RecordMeta {
   highLow: TideHighLow[];
 }
 
+export interface WaterTempSample {
+  t: number;
+  valueC: number;
+}
+
 export interface WaterTemperature extends RecordMeta {
   station: string;
   valueC: number;
+  samples?: WaterTempSample[];
+}
+
+export interface HarborCurrentSample {
+  t: number;
+  speedMps: number;
+  towardDeg: number;
 }
 
 export interface HarborCurrent extends RecordMeta {
   station: string;
   speedMps: number;
   towardDeg: number;
+  samples?: HarborCurrentSample[];
+}
+
+export interface HarborWindSample {
+  t: number;
+  speedMps?: number;
+  gustMps?: number;
+  fromDeg?: number;
 }
 
 export interface HarborWind extends RecordMeta {
@@ -56,6 +76,12 @@ export interface HarborWind extends RecordMeta {
   speedMps?: number;
   gustMps?: number;
   fromDeg?: number;
+  samples?: HarborWindSample[];
+}
+
+export interface RiverStageSample {
+  t: number;
+  stageFt: number;
 }
 
 export interface RiverGauge extends RecordMeta {
@@ -70,6 +96,7 @@ export interface RiverGauge extends RecordMeta {
   floodStageFt?: number;
   moderateStageFt?: number;
   majorStageFt?: number;
+  samples?: RiverStageSample[];
 }
 
 export interface RiverFloodGauge extends RecordMeta {

@@ -1,4 +1,4 @@
-import { CITATIONS, SOURCES } from '../catalog.js';
+import { CITATIONS, fill, SOURCES } from '../catalog.js';
 import { FeedError } from '../error.js';
 import { getText, nowOf } from '../http.js';
 import { compact, csv, inBounds, ts } from '../parse.js';
@@ -87,8 +87,30 @@ export function parseFirmsDetections(text: string): FirmsRow[] {
   return out;
 }
 
+export interface FirmsAreaQuery {
+  mapKey: string;
+  dataset: string;
+  area: string;
+  dayRange: number;
+  startDate?: string;
+}
+
+export function firmsAreaCsvUrl(query: FirmsAreaQuery): string {
+  const base = fill(SOURCES.firms.area, {
+    mapKey: query.mapKey,
+    dataset: query.dataset,
+    area: query.area,
+    dayRange: query.dayRange,
+  }, false);
+  return query.startDate ? `${base}/${query.startDate}` : base;
+}
+
 export async function fetchFirmsCsv(url: string, io: FeedIo = {}): Promise<string> {
   return getText(url, { ...io, timeoutMs: io.timeoutMs ?? 40_000 });
+}
+
+export async function fetchFirmsAreaCsv(query: FirmsAreaQuery, io: FeedIo = {}): Promise<string> {
+  return fetchFirmsCsv(firmsAreaCsvUrl(query), io);
 }
 
 export function parseFirmsCsv(text: string, query: FiresQuery = {}, now = Date.now()): Fire[] {
@@ -124,9 +146,9 @@ export function parseFirmsCsv(text: string, query: FiresQuery = {}, now = Date.n
 
 export async function fires(query: FiresQuery = {}): Promise<Fire[]> {
   const region = query.region ?? 'usa';
-  if (region !== 'usa') throw new FeedError('world FIRMS files are not in the first slice; use region "usa"', 'firms');
+  const urls = region === 'world' ? SOURCES.firms.world : SOURCES.firms.usa;
   const now = nowOf(query);
-  const texts = await Promise.all(SOURCES.firms.usa.map((url) => getText(url, { ...query, timeoutMs: query.timeoutMs ?? 40_000 }).catch(() => '')));
+  const texts = await Promise.all(urls.map((url) => getText(url, { ...query, timeoutMs: query.timeoutMs ?? 40_000 }).catch(() => '')));
   if (texts.every((t) => t.length < 40)) throw new FeedError('no FIRMS fire files', 'firms');
   const out: Fire[] = [], seen = new Set<string>();
   for (const text of texts) {

@@ -1,5 +1,12 @@
 import type { Point, RecordMeta } from './record.js';
 
+export interface AirHour {
+  t: number;
+  aqi?: number;
+  pm25?: number;
+  uv?: number;
+}
+
 export interface AirQuality extends RecordMeta {
   at: Point;
   aqi?: number;
@@ -12,6 +19,7 @@ export interface AirQuality extends RecordMeta {
   uv?: number;
   uvClearSky?: number;
   uvMaxToday?: number;
+  hourly?: AirHour[];
 }
 
 export interface AirNowArea {
@@ -54,4 +62,51 @@ export interface RadiationReading extends RecordMeta {
   value: number;
   unit: string;
   deviceId?: string;
+}
+
+export interface SafecastAirReading {
+  id: string;
+  lat: number;
+  lon: number;
+  value: number;
+  unit: string;
+  capturedAt: string;
+  parameter: string;
+}
+
+export interface Aircraft extends RecordMeta {
+  hex: string;
+  flight?: string;
+  registration?: string;
+  type?: string;
+  description?: string;
+  operator?: string;
+  dbFlags?: number;
+  category?: string;
+  altBaro?: number | 'ground';
+  altGeom?: number;
+  gs?: number;
+  track?: number;
+  trueHeading?: number;
+  baroRate?: number;
+  geomRate?: number;
+  squawk?: string;
+  lat?: number;
+  lon?: number;
+  seenPos?: number;
+  navQnh?: number;
+}
+
+export interface AircraftSnapshot {
+  t: number;
+  via: 'adsb.fi' | 'adsb.lol';
+  aircraft: Aircraft[];
+}
+
+export interface AirportSite {
+  icao: string;
+  iata: string;
+  city: string;
+  lat: number;
+  lon: number;
 }

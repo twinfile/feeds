@@ -1,9 +1,11 @@
 import type { Basis } from './record.js';
 
-export type FeedDomain = 'weather' | 'air' | 'water' | 'alerts' | 'hazards' | 'space' | 'radiation' | 'calendar' | 'transit';
-export type FeedTime = 'past' | 'present' | 'future';
-export type FeedPlace = 'point' | 'bounds' | 'station' | 'zones' | 'areas' | 'country' | 'world';
-export type FeedKind = 'capability' | 'primitive';
+type TagsRaw = typeof import('../catalog-data.js').TAGS_RAW;
+
+export type FeedDomain = TagsRaw['domain'][number];
+export type FeedTime = TagsRaw['time'][number];
+export type FeedPlace = TagsRaw['place'][number];
+export type FeedKind = TagsRaw['kind'][number];
 export type FeedTag = FeedDomain | FeedTime | FeedPlace;
 
 export interface TagTaxonomy {
