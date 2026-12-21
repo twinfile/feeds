@@ -47,6 +47,17 @@ describe('fires', () => {
     });
     expect(rows).toHaveLength(1);
   });
+
+  it('reads world FIRMS files when region is world', async () => {
+    const rows = await fires({
+      region: 'world',
+      bounds,
+      ...mockIo({
+        'Global_24h': text('firms.csv'),
+      }),
+    });
+    expect(rows).toHaveLength(1);
+  });
 });
 
 describe('spaceWeather', () => {

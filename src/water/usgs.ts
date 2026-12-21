@@ -69,7 +69,7 @@ export async function waterGauges(query: WaterGaugesQuery): Promise<WaterGauge[]
     const meta = names.get(id);
     if (query.skipWells && /well/i.test(meta?.siteType ?? '')) continue;
     const reading: WaterReading = { param: def[0], value: def[2](value), unit: def[1] };
-    const current = by.get(id) ?? {
+    const current: WaterGauge = by.get(id) ?? {
       id: `usgs-water:${id}`,
       t: 0,
       basis: 'observed' as const,

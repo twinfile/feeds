@@ -1,4 +1,4 @@
-import { CITATIONS } from '../catalog.js';
+import { CITATIONS, SOURCES } from '../catalog.js';
 import { FeedError } from '../error.js';
 import { getJson, nowOf } from '../http.js';
 import { compact, inBounds, ts } from '../parse.js';
@@ -6,10 +6,21 @@ import type { Bounds, FeedIo } from '../types/record.js';
 import type { BikeStation } from '../types/transit.js';
 
 export interface GbfsStationsQuery extends FeedIo {
-  infoUrl: string;
-  statusUrl: string;
+  system?: string;
+  infoUrl?: string;
+  statusUrl?: string;
   bounds?: Bounds;
   ebikeTypeIds?: string[];
+}
+
+function gbfsUrls(query: GbfsStationsQuery): { infoUrl: string; statusUrl: string } {
+  if (query.system) {
+    const system = SOURCES.gbfs.systems[query.system];
+    if (!system) throw new FeedError(`unknown GBFS system ${query.system}`, 'gbfs');
+    return { infoUrl: system.info, statusUrl: system.status };
+  }
+  if (query.infoUrl && query.statusUrl) return { infoUrl: query.infoUrl, statusUrl: query.statusUrl };
+  throw new FeedError('GBFS system or infoUrl/statusUrl required', 'gbfs');
 }
 
 function label(name: unknown, fallback: string): string {
@@ -34,8 +45,9 @@ function ebikesOf(status: Record<string, unknown>, extra: string[] = []): number
 }
 
 export async function gbfsStations(query: GbfsStationsQuery): Promise<BikeStation[]> {
-  const info = await getJson(query.infoUrl, query) as { data?: { stations?: Record<string, unknown>[] } };
-  const status = await getJson(query.statusUrl, query) as { last_updated?: number; data?: { stations?: Record<string, unknown>[] } };
+  const urls = gbfsUrls(query);
+  const info = await getJson(urls.infoUrl, query) as { data?: { stations?: Record<string, unknown>[] } };
+  const status = await getJson(urls.statusUrl, query) as { last_updated?: number; data?: { stations?: Record<string, unknown>[] } };
   const stations = info.data?.stations;
   const live = status.data?.stations;
   if (!stations || !live) throw new FeedError('GBFS station feeds missing', 'gbfs');

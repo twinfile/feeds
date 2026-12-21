@@ -8,6 +8,11 @@ domain:
   - radiation
   - calendar
   - transit
+  - aviation
+  - sea
+  - wildlife
+  - civic
+  - roads
 time:
   - past
   - present

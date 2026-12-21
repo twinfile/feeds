@@ -10,95 +10,40 @@ const citationSchema = z.object({
   url: z.string().url(),
 });
 
-const catalogSchema = z.object({
-  'open-meteo': z.object({
-    citation: citationSchema,
-    forecast: z.string().url(),
-    archive: z.string().url(),
-    air: z.string().url(),
-  }),
-  nws: z.object({
-    citation: citationSchema,
-    observation: z.string().min(1),
-    alerts: z.string().url(),
-  }),
-  metar: z.object({
-    citation: citationSchema,
-    observation: z.string().url(),
-  }),
-  usgs: z.object({
-    citation: citationSchema,
-    fdsn: z.string().url(),
-    feed: z.string().min(1),
-    significantWeek: z.string().min(1),
-  }),
-  firms: z.object({
-    citation: citationSchema,
-    usa: z.array(z.string().url()).min(1),
-  }),
-  swpc: z.object({
-    citation: citationSchema,
-    base: z.string().url(),
-    kpForecast: z.string().min(1),
-    aurora: z.string().min(1),
-    flares: z.string().min(1),
-    solarWind: z.string().min(1),
-    magneticField: z.string().min(1),
-    scales: z.string().min(1),
-  }),
-  nager: z.object({
-    citation: citationSchema,
-    countries: z.string().url(),
-    holidays: z.string().min(1),
-  }),
-  safecast: z.object({
-    citation: citationSchema,
-    measurements: z.string().url(),
-  }),
-  coops: z.object({
-    citation: citationSchema,
-    waterLevel: z.string().url(),
-    stations: z.string().url(),
-  }),
-  acis: z.object({
-    citation: citationSchema,
-    station: z.string().url(),
-  }),
-  airnow: z.object({
-    citation: citationSchema,
-    today: z.string().url(),
-  }),
-  iem: z.object({
-    citation: citationSchema,
-    radarMeta: z.string().url(),
-    radarTiles: z.string().min(1),
-    radarWms: z.string().url(),
-    lsr: z.string().url(),
-  }),
-  nwps: z.object({
-    citation: citationSchema,
-    gauge: z.string().min(1),
-    gauges: z.string().url(),
-  }),
-  usgsWater: z.object({
-    citation: citationSchema,
-    latest: z.string().url(),
-    locations: z.string().url(),
-  }),
-  gbfs: z.object({
-    citation: citationSchema,
-  }),
-});
+const catalogValue = z.union([
+  z.string().min(1),
+  z.number(),
+  z.array(z.string().min(1)).min(1),
+  z.record(z.string(), z.union([
+    z.string().min(1),
+    z.number(),
+    z.record(z.string(), z.union([z.string().min(1), z.number()])),
+  ])),
+]);
 
-export type SourceCatalog = z.infer<typeof catalogSchema>;
+const sourceSchema = z.object({
+  citation: citationSchema,
+}).catchall(catalogValue);
+
+const catalogSchema = z.record(z.string(), sourceSchema);
+
+type CatalogRaw = typeof CATALOG_RAW;
+type GbfsSystem = { info: string; status: string; page?: string };
+type GtfsAgency = { zip: string; vehicles?: string; tripUpdates?: string; page?: string };
+
+/** YAML catalog with named lookup maps kept as records for runtime ids. */
+export type SourceCatalog = Omit<CatalogRaw, 'gbfs' | 'gtfs'> & {
+  gbfs: Omit<CatalogRaw['gbfs'], 'systems'> & { systems: Record<string, GbfsSystem> };
+  gtfs: Omit<CatalogRaw['gtfs'], 'agencies'> & { agencies: Record<string, GtfsAgency> };
+};
 
 function loadCatalog(): SourceCatalog {
   const parsed = catalogSchema.safeParse(CATALOG_RAW);
   if (!parsed.success) throw new FeedError('data/sources.yml is missing or invalid', 'catalog');
-  return parsed.data;
+  return CATALOG_RAW as SourceCatalog;
 }
 
-export const SOURCES = loadCatalog();
+export const SOURCES: SourceCatalog = loadCatalog();
 
 export const CITATIONS = {
   openMeteo: SOURCES['open-meteo'].citation,
@@ -116,7 +61,40 @@ export const CITATIONS = {
   nwps: SOURCES.nwps.citation,
   usgsWater: SOURCES.usgsWater.citation,
   gbfs: SOURCES.gbfs.citation,
+  gtfsRt: SOURCES.gtfsRt.citation,
+  gtfs: SOURCES.gtfs.citation,
+  adsbFi: SOURCES.adsbFi.citation,
+  adsbLol: SOURCES.adsbLol.citation,
+  openwaters: SOURCES.openwaters.citation,
+  aishub: SOURCES.aishub.citation,
+  aisstream: SOURCES.aisstream.citation,
+  inaturalist: SOURCES.inaturalist.citation,
+  ebird: SOURCES.ebird.citation,
+  celestrak: SOURCES.celestrak.citation,
+  jpl: SOURCES.jpl.citation,
+  ndbc: SOURCES.ndbc.citation,
+  neracoos: SOURCES.neracoos.citation,
+  arcgis: SOURCES.arcgis.citation,
+  caltrans: SOURCES.caltrans.citation,
+  ourAirports: SOURCES.ourAirports.citation,
+  vrs: SOURCES.vrs.citation,
+  launchLibrary: SOURCES.launchLibrary.citation,
+  ipaws: SOURCES.ipaws.citation,
 } as const satisfies Record<string, Citation>;
+
+/** Named catalog row. New YAML sources are available without a schema edit. */
+export function sourceRow(id: string): Record<string, unknown> {
+  const row = (SOURCES as Record<string, Record<string, unknown>>)[id];
+  if (!row) throw new FeedError(`unknown source ${id}`, 'catalog');
+  return row;
+}
+
+/** String field on a catalog source, such as a FeatureServer query URL. */
+export function sourceField(id: string, field: string): string {
+  const value = sourceRow(id)[field];
+  if (typeof value !== 'string' || !value) throw new FeedError(`source ${id} has no ${field}`, 'catalog');
+  return value;
+}
 
 /** Fill `{name}` placeholders. Path values keep slashes; query values are encoded. */
 export function fill(template: string, vars: Record<string, string | number>, encode = true): string {

@@ -1,7 +1,7 @@
 {
   "name": "@twinfile/feeds",
-  "version": "0.1.0",
-  "description": "Provider-agnostic public data access for weather, alerts, and hazards",
+  "version": "0.2.4",
+  "description": "Provider-agnostic public data access for sensor and civic feeds",
   "license": "MIT",
   "type": "module",
   "packageManager": "yarn@4.9.2",

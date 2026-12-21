@@ -22,6 +22,30 @@ export interface RadiationQuery extends FeedIo {
   maxAgeMs?: number;
 }
 
+export interface SafecastMeasurementsQuery extends FeedIo {
+  capturedAfter?: string;
+  page?: number;
+  limit?: number;
+  at?: Point;
+  distanceM?: number;
+  apiKey?: string;
+}
+
+/** Raw Safecast measurement page for ingest pipelines that keep provider rows. */
+export async function fetchSafecastMeasurements(query: SafecastMeasurementsQuery = {}): Promise<unknown> {
+  const url = withQuery(SOURCES.safecast.measurements, {
+    captured_after: query.capturedAfter,
+    page: query.page,
+    limit: query.limit,
+    latitude: query.at?.lat,
+    longitude: query.at?.lon,
+    distance: query.distanceM,
+  });
+  const headers: Record<string, string> = {};
+  if (query.apiKey) headers.authorization = `Token token=${query.apiKey}`;
+  return getJson(url, { ...query, timeoutMs: query.timeoutMs ?? 30_000 }, headers);
+}
+
 export async function radiation(query: RadiationQuery): Promise<RadiationReading[]> {
   const now = nowOf(query);
   const maxAge = query.maxAgeMs ?? 14 * 864e5;

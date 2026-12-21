@@ -55,3 +55,40 @@ export interface RadiationReading extends RecordMeta {
   unit: string;
   deviceId?: string;
 }
+
+export interface Aircraft extends RecordMeta {
+  hex: string;
+  flight?: string;
+  registration?: string;
+  type?: string;
+  description?: string;
+  operator?: string;
+  dbFlags?: number;
+  category?: string;
+  altBaro?: number | 'ground';
+  altGeom?: number;
+  gs?: number;
+  track?: number;
+  trueHeading?: number;
+  baroRate?: number;
+  geomRate?: number;
+  squawk?: string;
+  lat?: number;
+  lon?: number;
+  seenPos?: number;
+  navQnh?: number;
+}
+
+export interface AircraftSnapshot {
+  t: number;
+  via: 'adsb.fi' | 'adsb.lol';
+  aircraft: Aircraft[];
+}
+
+export interface AirportSite {
+  icao: string;
+  iata: string;
+  city: string;
+  lat: number;
+  lon: number;
+}
