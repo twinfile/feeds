@@ -1,6 +1,6 @@
 {
   "name": "@twinfile/feeds",
-  "version": "0.2.4",
+  "version": "0.2.8",
   "description": "Provider-agnostic public data access for sensor and civic feeds",
   "license": "MIT",
   "type": "module",
@@ -45,7 +45,9 @@
   "devDependencies": {
     "@local-hosting/logger": "^0.1.10",
     "@local-hosting/waystone": "^0.5.7",
+    "@types/d3": "^7",
     "@types/node": "^24.0.0",
+    "d3": "^7.9.2",
     "esbuild": "^0.28.2",
     "typescript": "^5.8.2",
     "vitest": "^4.1.12",
