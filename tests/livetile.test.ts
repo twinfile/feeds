@@ -28,10 +28,13 @@ describe('github page livetile', () => {
     expect(html).toContain('id="board"');
     expect(html).toContain('id="tile-footer"');
     expect(html).toContain('<footer id="tile-footer">');
+    expect(html).toContain('#tile-footer {\n    position: fixed;\n    left: 0;\n    right: 0;');
+    expect(html).toMatch(/#board \{[\s\S]*?width: 100%;/);
     expect(html).toContain('./app.js');
     expect(html).toContain('<ws-map');
     expect(html).toContain('provider="open-maps"');
     expect(html).toContain('scroll-snap-type: x mandatory');
+    expect(html).toContain('scroll-snap-align: center');
     expect(html).toContain('.tile.is-focus');
     expect(html).toContain('.h3');
     for (const id of CITY_IDS) expect(html).toContain(`data-city="${id}"`);
