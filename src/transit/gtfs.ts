@@ -162,6 +162,22 @@ export async function tripUpdates(query: GtfsRealtimeQuery): Promise<{ t?: numbe
   return parseTripUpdates(buf, query);
 }
 
+export function isGtfsZipBytes(bytes: Buffer | Uint8Array): boolean {
+  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+}
+
+/** Download a GTFS zip and fail if the body is not a zip archive. */
+export async function fetchGtfsZip(query: GtfsZipQuery): Promise<Uint8Array> {
+  const url = query.url ?? agencyUrl(query.agency, 'zip', query.slug);
+  const zip = await getBytes(url, {
+    ...query,
+    timeoutMs: query.timeoutMs ?? 60_000,
+    maxBytes: query.maxBytes ?? 80_000_000,
+  }, { accept: 'application/zip,application/octet-stream,*/*' });
+  if (!isGtfsZipBytes(zip)) throw new FeedError(`GTFS download returned non-zip body for ${url}`, 'gtfs');
+  return zip;
+}
+
 export async function gtfsRoutes(query: GtfsZipQuery): Promise<Record<string, GtfsRoute>> {
   const url = query.url ?? agencyUrl(query.agency, 'zip', query.slug);
   const zip = await getBytes(url, { ...query, timeoutMs: query.timeoutMs ?? 60_000, maxBytes: query.maxBytes ?? 50_000_000 });

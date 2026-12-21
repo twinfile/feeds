@@ -1,19 +1,74 @@
+import { crc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
+  buildCensusAcsUrl,
+  cdcSviCsvUrls,
   fetchArcgisGeoJson,
+  fetchCensusAcs,
+  fetchCensusGeocode,
   fetchEmscFdsn,
+  fetchIrsCsv,
+  fetchLodesWac,
+  fetchZipCentroidsCsv,
   fetchFirmsAreaCsv,
   fetchGdacsEvents,
+  fetchGlofasAlerts,
+  fetchGtfsZip,
+  fetchHurrevacStormAdvisories,
   fetchIpawsArchive,
+  fetchMeteoAlarmAreaGeometry,
   fetchMeteoAlarmWarnings,
+  fetchMobilityDatabaseCsv,
+  fetchMusicBrainzEvents,
   fetchNwsActiveAlerts,
   fetchOpenAqLatest,
   fetchSafecastMeasurements,
+  fetchStormEventsCsv,
+  fetchTheSportsDbJson,
   fetchUsgsVolcanoNotifications,
   firmsAreaCsvUrl,
+  glofasAlertsUrl,
+  hurrevacStormJsonUrl,
   ipawsArchiveRows,
+  irsCountyMigrationUrls,
+  listSafecastAirDayKeys,
+  listSourceCoopKeys,
+  lodesWacUrl,
   nwsActiveAlertsUrl,
+  stormEventsCsvZipUrl,
+  tigerZipUrl,
+  unzipCsvText,
 } from '../src/index.ts';
+
+function storedZip(name: string, text: string): Buffer {
+  const data = Buffer.from(text, 'utf8');
+  const nameBuf = Buffer.from(name, 'utf8');
+  const crc = crc32(data);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt32LE(crc, 14);
+  local.writeUInt32LE(data.length, 18);
+  local.writeUInt32LE(data.length, 22);
+  local.writeUInt16LE(nameBuf.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt32LE(crc, 16);
+  central.writeUInt32LE(data.length, 20);
+  central.writeUInt32LE(data.length, 24);
+  central.writeUInt16LE(nameBuf.length, 28);
+  const localPart = Buffer.concat([local, nameBuf, data]);
+  const centralPart = Buffer.concat([central, nameBuf]);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(centralPart.length, 12);
+  eocd.writeUInt32LE(localPart.length, 16);
+  return Buffer.concat([localPart, centralPart, eocd]);
+}
 import { mockIo } from './mock.ts';
 
 describe('ingest primitives', () => {
@@ -82,5 +137,59 @@ describe('ingest primitives', () => {
       where: '1=1',
       ...io,
     })).resolves.toMatchObject({ type: 'FeatureCollection' });
+  });
+
+  it('fetches GloFAS, HURREVAC, storm events, sports, music, GTFS, Mobility Database, Safecast Air, and MeteoAlarm geometry', async () => {
+    const zip = storedZip('storms.csv', 'event_id\n1\n');
+    const io = mockIo({
+      'ows.globalfloods.eu': { features: [{ id: 'flood1' }] },
+      'hurrevac-storm-advisories/storm/al012026.json': [{ stormId: 'al012026' }],
+      'data.source.coop/troyschmidt/?': '<ListBucketResult><Key>hurrevac-storm-advisories/storm/al012026.json</Key></ListBucketResult>',
+      'storm_events_all_2024.csv.zip': zip,
+      'thesportsdb.com/api/v1/json/123/': { events: [{ idEvent: '9' }] },
+      'musicbrainz.org/ws/2/event': { count: 1, events: [{ id: 'mb1' }] },
+      'gtfs.zip': Buffer.from([0x50, 0x4b, 0x03, 0x04]),
+      'feeds_v2.csv': 'id,name\nmdb-1,Demo\n',
+      'safecastdata-us-west-2': '<ListBucketResult><Key>ingest/prd/s3raw/2026-12-20/a.json</Key></ListBucketResult>',
+      'EMMA_ID/IT003.geojson': '{"type":"Polygon"}',
+    });
+    expect(glofasAlertsUrl()).toContain('typeName=sum_alerts');
+    expect(hurrevacStormJsonUrl('al012026')).toContain('troyschmidt/hurrevac-storm-advisories/storm/al012026.json');
+    expect(stormEventsCsvZipUrl(2024)).toContain('earthgenome/storm-events-db/csv/storm_events_all_2024.csv.zip');
+    expect(unzipCsvText(zip)).toContain('event_id');
+    await expect(fetchGlofasAlerts(io)).resolves.toMatchObject({ features: [{ id: 'flood1' }] });
+    await expect(listSourceCoopKeys({ account: 'troyschmidt', prefix: 'hurrevac-storm-advisories/storm/', ...io })).resolves.toEqual([
+      'hurrevac-storm-advisories/storm/al012026.json',
+    ]);
+    await expect(fetchHurrevacStormAdvisories('al012026', io)).resolves.toEqual([{ stormId: 'al012026' }]);
+    await expect(fetchStormEventsCsv(2024, io)).resolves.toContain('event_id');
+    await expect(fetchTheSportsDbJson('eventsnextleague.php?id=4391', io)).resolves.toMatchObject({ events: [{ idEvent: '9' }] });
+    await expect(fetchMusicBrainzEvents({ year: 2026, country: 'US', ...io })).resolves.toMatchObject({ events: [{ id: 'mb1' }] });
+    await expect(fetchGtfsZip({ url: 'https://example.test/gtfs.zip', ...io })).resolves.toEqual(Uint8Array.from([0x50, 0x4b, 0x03, 0x04]));
+    await expect(fetchMobilityDatabaseCsv(io)).resolves.toContain('mdb-1');
+    await expect(listSafecastAirDayKeys('2026-12-20', io)).resolves.toEqual(['ingest/prd/s3raw/2026-12-20/a.json']);
+    await expect(fetchMeteoAlarmAreaGeometry('EMMA_ID', 'IT003', io)).resolves.toContain('Polygon');
+  });
+
+  it('builds Census, LODES, IRS, and CDC URLs and fetches those public tables', async () => {
+    expect(buildCensusAcsUrl({ get: 'B01001_001E', for: 'zip code tabulation area:40202' })).toContain('api.census.gov/data/2023/acs/acs5');
+    expect(tigerZipUrl('zcta', '2024')).toBe('https://www2.census.gov/geo/tiger/TIGER2024/ZCTA520/tl_2024_us_zcta520.zip');
+    expect(lodesWacUrl('tn', 2022)).toContain('/tn/wac/tn_wac_S000_JT00_2022.csv.gz');
+    expect(irsCountyMigrationUrls('2223').inflowUrl).toContain('countyinflow2223.csv');
+    expect(cdcSviCsvUrls()[0]).toContain('SVI_2022_US.csv');
+    const io = mockIo({
+      'acs/acs5': [['NAME'], ['Jefferson']],
+      'geocoder/geographies/coordinates': { result: { geographies: { 'Census Tracts': [{ GEOID: '47037' }] } } },
+      'tn_wac_S000_JT00_2022.csv.gz': Buffer.from('gz'),
+      'countyinflow2223.csv': 'y1_statefips_origin\n01\n',
+      'US%2520Zip%2520Codes': 'zipcode,lat,lng\n37203,36.1,-86.8\n',
+    });
+    await expect(fetchCensusAcs({ get: 'NAME', for: 'county:*', in: 'state:*', ...io })).resolves.toEqual([['NAME'], ['Jefferson']]);
+    await expect(fetchCensusGeocode(-86.78, 36.16, io)).resolves.toMatchObject({
+      result: { geographies: { 'Census Tracts': [{ GEOID: '47037' }] } },
+    });
+    await expect(fetchLodesWac('tn', 2022, io)).resolves.toEqual(Uint8Array.from(Buffer.from('gz')));
+    await expect(fetchIrsCsv(irsCountyMigrationUrls('2223').inflowUrl, io)).resolves.toContain('y1_statefips_origin');
+    await expect(fetchZipCentroidsCsv(io)).resolves.toContain('37203');
   });
 });

@@ -26,24 +26,31 @@ export { parseMetar } from './weather/metar.js';
 export { fetchOpenMeteoDailyArchive, fetchOpenMeteoForecast, fetchOpenMeteoSeries, type OpenMeteoDailySeries, type OpenMeteoForecastWindow, type OpenMeteoSeriesQuery } from './weather/open-meteo.js';
 export { alertsActive, fetchNwsActiveAlerts, nwsActiveAlertsUrl, parseNwsAlerts, type AlertsQuery } from './alerts/nws.js';
 export { stormReports, type StormReportsQuery } from './alerts/lsr.js';
-export { fetchMeteoAlarmWarnings } from './alerts/meteoalarm.js';
+export { fetchMeteoAlarmAreaGeometry, fetchMeteoAlarmWarnings } from './alerts/meteoalarm.js';
 export { earthquakes, fetchUsgsFeed, fetchUsgsFdsn, parseQuakes, usgsFdsnUrl, type EarthquakesQuery, type UsgsFdsnQuery } from './hazards/usgs.js';
 export { fetchFirmsAreaCsv, fetchFirmsCsv, firmsAreaCsvUrl, fires, parseFirmsCsv, parseFirmsDetections, type FirmsAreaQuery, type FirmsRow, type FiresQuery } from './hazards/firms.js';
 export { emscFdsnUrl, fetchEmscFdsn, type EmscFdsnQuery } from './hazards/emsc.js';
 export { fetchUsgsVolcanoNotifications } from './hazards/volcano.js';
 export { fetchGdacsEvents, gdacsSearchUrl, type GdacsSearchQuery } from './hazards/gdacs.js';
+export { fetchGlofasAlerts, glofasAlertsUrl } from './hazards/glofas.js';
+export { fetchHurrevacStormAdvisories, hurrevacStormJsonUrl, HURREVAC_STORM_LIST_PREFIX, listHurrevacStormKeys } from './hazards/hurrevac.js';
+export { fetchStormEventsCsv, stormEventsCsvZipUrl } from './hazards/storm-events.js';
 export { fetchSwpcScaleAlerts, spaceWeather, type SpaceWeatherQuery, type SwpcScaleAlert } from './hazards/swpc.js';
 export { fetchNagerCountries, fetchNagerHolidays, holidays, type HolidaysQuery } from './calendar/nager.js';
+export { fetchTheSportsDbJson, sportsDbApiKey, sportsDbUrl, type SportsDbQuery } from './calendar/sports.js';
+export { fetchMusicBrainzEvents, fetchMusicBrainzJson, musicBrainzEventSearchUrl, musicBrainzUrl, type MusicBrainzSearchQuery } from './calendar/musicbrainz.js';
 export { airQuality, type AirQualityQuery } from './air/open-meteo.js';
 export { airNowAreas, airNowHourStamp, airNowMonitors, parseAirNowAreas, parseAirNowHourly, parseAirNowSites, type AirNowAreasQuery, type AirNowMonitorsQuery } from './air/airnow.js';
 export { fetchSafecastMeasurements, radiation, type RadiationQuery, type SafecastMeasurementsQuery } from './air/safecast.js';
+export { fetchSafecastAirObject, listSafecastAirDayKeys, safecastAirObjectUrl, type SafecastAirListQuery } from './air/safecast-air.js';
 export { fetchOpenAqLatest, type OpenAqLatestQuery } from './air/openaq.js';
 export { harborCurrent, harborWind, tide, tideDatums, tideFloodLevels, tideLevel, tidePredictions, waterTemperature, type TideLevelQuery, type TidePredictionsQuery, type TideQuery, type TideStationQuery } from './water/coops.js';
 export { riverGauge, riverGauges, type RiverGaugeQuery, type RiverGaugesQuery } from './water/nwps.js';
 export { waterGauges, type WaterGaugesQuery } from './water/usgs.js';
 export { gbfsStations, type GbfsStationsQuery } from './transit/gbfs.js';
 export { fetchBytes, fetchJson, fetchText } from './http.js';
-export { gtfsRoutes, gtfsStops, parseGtfsRoutes, parseGtfsStops, parseTripUpdates, parseVehiclePositions, tripUpdates, unzip, vehiclePositions, type GtfsRealtimeQuery, type GtfsZipQuery } from './transit/gtfs.js';
+export { fetchGtfsZip, gtfsRoutes, gtfsStops, isGtfsZipBytes, parseGtfsRoutes, parseGtfsStops, parseTripUpdates, parseVehiclePositions, tripUpdates, unzip, vehiclePositions, type GtfsRealtimeQuery, type GtfsZipQuery } from './transit/gtfs.js';
+export { fetchMobilityDatabaseCsv, mobilityDatabaseFeedsCsvUrl } from './transit/mobility.js';
 export { adsbFiAircraft, adsbLolAircraft, type AircraftQuery } from './air/adsb.js';
 export { ourAirports, vrsAirlineRoutes, vrsAirlines } from './air/standing.js';
 export { AISSTREAM_URL, aisHubVessels, aisStreamSubscribe, openWatersVessels, parseAisStreamMessage, type AisQuery } from './sea/ais.js';
@@ -55,5 +62,27 @@ export { upcomingLaunches, type LaunchQuery } from './science/launches.js';
 export { ndbcLatest, ndbcStation, type NdbcQuery } from './water/ndbc.js';
 export { neracoosPlatforms, type NeracoosQuery } from './water/neracoos.js';
 export { arcgisFeatures, fetchArcgisGeoJson, type ArcgisGeoJsonQuery, type ArcgisQuery } from './civic/arcgis.js';
+export { fetchSourceCoopBytes, fetchSourceCoopJson, listSourceCoopKeys, sourceCoopListUrl, sourceCoopObjectUrl, type SourceCoopListQuery } from './civic/source-coop.js';
+export { listS3ObjectKeys, listS3ObjectPage, type S3ListPage, type S3ListQuery } from './civic/s3.js';
+export {
+  buildCensusAcsUrl,
+  buildCensusPepUrl,
+  cdcSviCsvUrls,
+  censusAcs5Url,
+  censusGeocoderUrl,
+  censusPepComponentsUrl,
+  fetchCensusAcs,
+  fetchCensusGeocode,
+  fetchCensusPep,
+  fetchIrsCsv,
+  fetchLodesWac,
+  fetchZipCentroidsCsv,
+  irsCountyMigrationUrls,
+  lodesWacUrl,
+  tigerZipUrl,
+  type CensusTableQuery,
+  type TigerLayer,
+} from './civic/census.js';
+export { unzipCsvText, unzipFiles } from './zip.js';
 export { caltransClosures, type CaltransQuery } from './roads/caltrans.js';
 export { fetchIpawsArchive, ipawsAlerts, ipawsArchiveRows, type IpawsArchiveQuery, type IpawsQuery } from './alerts/ipaws.js';

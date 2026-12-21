@@ -677,3 +677,143 @@
   providers: [arcgis]
   returns: object
   query: [url, where, outFields, resultRecordCount, resultOffset]
+
+- id: glofas-alerts
+  kind: primitive
+  fn: fetchGlofasAlerts
+  name: Raw GloFAS WFS flood alerts
+  tags: [hazards, present, world]
+  basis: [estimated]
+  providers: [glofas]
+  returns: object
+  query: []
+
+- id: hurrevac-advisories
+  kind: primitive
+  fn: fetchHurrevacStormAdvisories
+  name: Raw HURREVAC storm advisory JSON
+  tags: [hazards, past, present, world]
+  basis: [observed, historical]
+  providers: [hurrevac, sourceCoop]
+  returns: object
+  query: [stormId]
+
+- id: storm-events-csv
+  kind: primitive
+  fn: fetchStormEventsCsv
+  name: NOAA storm-events CSV for one year
+  tags: [hazards, past, country]
+  basis: [historical]
+  providers: [nceiStormEvents, sourceCoop]
+  returns: string
+  query: [year]
+
+- id: sportsdb-json
+  kind: primitive
+  fn: fetchTheSportsDbJson
+  name: Raw TheSportsDB JSON
+  tags: [calendar, past, present, future, world]
+  basis: [scheduled]
+  providers: [thesportsdb]
+  returns: object
+  query: [pathname, apiKey]
+
+- id: musicbrainz-events
+  kind: primitive
+  fn: fetchMusicBrainzEvents
+  name: MusicBrainz concert and festival search page
+  tags: [calendar, past, present, country]
+  basis: [scheduled]
+  providers: [musicbrainz]
+  returns: object
+  query: [year, country, limit, offset]
+
+- id: safecast-air-day
+  kind: primitive
+  fn: listSafecastAirDayKeys
+  name: Safecast Air ingest object keys for one day
+  tags: [air, past, present, world]
+  basis: [observed]
+  providers: [safecastAir]
+  returns: string[]
+  query: [dayIso, bucket, prefix]
+
+- id: gtfs-zip
+  kind: primitive
+  fn: fetchGtfsZip
+  name: GTFS static zip bytes
+  tags: [transit, present]
+  basis: [scheduled]
+  providers: [gtfs]
+  returns: Buffer
+  query: [url, agency, slug]
+
+- id: mobility-database-csv
+  kind: primitive
+  fn: fetchMobilityDatabaseCsv
+  name: Mobility Database feeds CSV
+  tags: [transit, present, world]
+  basis: [historical]
+  providers: [mobilityDatabase]
+  returns: string
+  query: []
+
+- id: meteoalarm-geometry
+  kind: primitive
+  fn: fetchMeteoAlarmAreaGeometry
+  name: MeteoAlarm area GeoJSON
+  tags: [alerts, present, areas]
+  basis: [estimated]
+  providers: [meteoalarm]
+  returns: string
+  query: [kind, code]
+
+- id: census-acs
+  kind: primitive
+  fn: fetchCensusAcs
+  name: Census ACS 5-year table
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: object
+  query: [get, for, in, apiKey, year]
+
+- id: census-pep
+  kind: primitive
+  fn: fetchCensusPep
+  name: Census PEP components table
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: object
+  query: [get, for, in, apiKey, vintage]
+
+- id: census-geocode
+  kind: primitive
+  fn: fetchCensusGeocode
+  name: Census tract geocoder for a coordinate
+  tags: [civic, present, point]
+  basis: [observed]
+  providers: [census]
+  returns: object
+  query: [lng, lat]
+
+- id: lodes-wac
+  kind: primitive
+  fn: fetchLodesWac
+  name: LODES workplace area characteristic gzip
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [lodes]
+  returns: Buffer
+  query: [stateAbbr, year]
+
+- id: irs-csv
+  kind: primitive
+  fn: fetchIrsCsv
+  name: IRS SOI county migration CSV
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [irs]
+  returns: string
+  query: [url]
