@@ -171,7 +171,8 @@ function snapTile(article) {
   if (!article) return;
   const boardRect = board.getBoundingClientRect();
   const rect = article.getBoundingClientRect();
-  board.scrollLeft += rect.left - (boardRect.left + 24);
+  const delta = (rect.left + rect.width / 2) - (boardRect.left + boardRect.width / 2);
+  board.scrollLeft += delta;
 }
 
 function paintRegion(article, region) {
@@ -229,11 +230,12 @@ function nearestTile() {
   const tiles = visibleTiles();
   if (!tiles.length) return null;
   const boardRect = board.getBoundingClientRect();
-  const focusX = boardRect.left + 24;
+  const focusX = boardRect.left + boardRect.width / 2;
   let best = tiles[0];
   let bestDist = Infinity;
   for (const tile of tiles) {
-    const dist = Math.abs(tile.getBoundingClientRect().left - focusX);
+    const rect = tile.getBoundingClientRect();
+    const dist = Math.abs(rect.left + rect.width / 2 - focusX);
     if (dist < bestDist) {
       best = tile;
       bestDist = dist;
@@ -254,6 +256,7 @@ function focusTile(article) {
   const region = tileRegion(article.id, PLACE);
   paintRegion(article, region);
   void showRegionOnMap(region);
+  requestAnimationFrame(() => snapTile(article));
 }
 
 function updateCarouselFocus() {
@@ -326,6 +329,7 @@ tabs.addEventListener('click', (event) => {
   void showCity(button.dataset.city, snapshot);
 });
 board.addEventListener('scroll', queueCarouselFocus, { passive: true });
+board.addEventListener('scrollend', () => snapTile(nearestTile()));
 board.addEventListener('wheel', (event) => {
   if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
   board.scrollLeft += event.deltaY;
