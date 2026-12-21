@@ -17,7 +17,7 @@ import { barChart, radarChart } from './viz.mjs';
 import { CITY_IDS, CITIES, PLACE, setCity } from './reading.mjs';
 import { ALERT_KIND_ROWS, alertKindFromTile, alertKindTile, alertKindsFor } from './alerts.mjs';
 import { cardHasData, loadTile, nextRandomTile, resetCityAlerts, TILES, tileVisible } from './tiles.mjs';
-import { flowArrow, regionBbox, regionFeatureCollection, tileRegion } from './region.mjs';
+import { flowArrow, regionBbox, regionFeatureCollection, resolveTileRegion } from './region.mjs';
 
 const DOMAIN_ICON = {
   weather: CloudSun,
@@ -399,7 +399,10 @@ async function showCard(id, snapshot, { emerge = true } = {}) {
   resetSheet(spec);
   render(data);
   if (emerge) emergeSheet();
-  void showRegionOnMap(tileRegion(spec.id, PLACE));
+  void resolveTileRegion(spec.id, PLACE).then((region) => {
+    if (token !== gen) return;
+    return showRegionOnMap(region);
+  });
 }
 
 async function showCity(id, all) {

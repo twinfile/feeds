@@ -10,6 +10,26 @@ const STATION = { kind: 'station', resolution: 9, label: 'Station' };
 const BOUNDS = { kind: 'bounds', label: 'City bounds' };
 const ZONES = { kind: 'zones', label: 'Alert zones' };
 const AREAS = { kind: 'areas', label: 'Forecast areas' };
+const EARTH_M = 6371000;
+const TILE_AT = {
+  'weather-now': 'stationAt',
+  'climate-history': 'stationAt',
+  'river-gauge': 'riverAt',
+  tide: 'tideAt',
+  'tide-predictions': 'tideAt',
+  'tide-datums': 'tideAt',
+  'tide-flood-levels': 'tideAt',
+  'water-temperature': 'waterTempAt',
+  'harbor-current': 'currentAt',
+  'harbor-wind': 'windAt',
+};
+const COUNTRY_BOUNDS = {
+  US: { south: 24.4, west: -124.8, north: 49.4, east: -66.9 },
+  JP: { south: 30.0, west: 129.0, north: 45.6, east: 146.0 },
+  AE: { south: 22.6, west: 51.5, north: 26.1, east: 56.4 },
+  CA: { south: 41.7, west: -141.0, north: 70.0, east: -52.0 },
+};
+const zoneMemo = new Map();
 
 /** Geographic scope each live tile applies to. */
 export const TILE_SCOPE = {
@@ -20,7 +40,7 @@ export const TILE_SCOPE = {
   'forecast-high': POINT,
   'forecast-low': POINT,
   'climate-history': STATION,
-  'climate-normals': STATION,
+  'climate-normals': AREAS,
   radar: BOUNDS,
   'air-quality': POINT,
   'air-uv': POINT,
@@ -50,7 +70,7 @@ export const TILE_SCOPE = {
   'water-temperature': STATION,
   'harbor-current': STATION,
   'harbor-wind': STATION,
-  holidays: { kind: 'country', resolution: 2, label: 'Country' },
+  holidays: { kind: 'country', resolution: 1, label: 'Country' },
   'bike-stations': BOUNDS,
 };
 
@@ -71,41 +91,6 @@ function uniqueCells(cells) {
   return [...new Set(cells.filter(Boolean))];
 }
 
-function coverBounds(bounds) {
-  const polygon = boundsPolygon(bounds);
-  for (let resolution = 8; resolution >= 4; resolution -= 1) {
-    const cells = uniqueCells(polygonToH3(polygon, resolution));
-    if (cells.length > 0 && cells.length <= 28) return { cells, resolution };
-  }
-  const resolution = 5;
-  return { cells: uniqueCells(polygonToH3(polygon, resolution)), resolution };
-}
-
-function pointCell(place, resolution) {
-  return coordinatesToH3(resolution)([place.at.lat, place.at.lon]);
-}
-
-function tilePoint(tileId, place) {
-  if (tileId === 'harbor-current' && place.currentAt) return place.currentAt;
-  return place.at;
-}
-
-/** H3 cells for the region a tile query applies to in this city. */
-export function tileRegion(tileId, place) {
-  const scope = TILE_SCOPE[tileId] ?? POINT;
-  if (scope.kind === 'bounds' || scope.kind === 'zones' || scope.kind === 'areas') {
-    const covered = coverBounds(place.bounds);
-    const cells = covered.cells.length ? covered.cells : [pointCell(place, covered.resolution)];
-    return regionOf(scope, cells, covered.resolution, place);
-  }
-  const resolution = scope.resolution ?? POINT.resolution;
-  const at = tilePoint(tileId, place);
-  const cells = [coordinatesToH3(resolution)([at.lat, at.lon])];
-  return regionOf(scope, cells, resolution, place);
-}
-
-const EARTH_M = 6371000;
-
 function offsetPoint(lat, lon, bearingDeg, meters) {
   const br = (bearingDeg * Math.PI) / 180;
   const lat1 = (lat * Math.PI) / 180;
@@ -119,6 +104,126 @@ function offsetPoint(lat, lon, bearingDeg, meters) {
     Math.cos(ang) - Math.sin(lat1) * Math.sin(lat2),
   );
   return [(lon2 * 180) / Math.PI, (lat2 * 180) / Math.PI];
+}
+
+function radiusPolygon(at, km) {
+  const ring = [];
+  for (let i = 0; i <= 48; i += 1) ring.push(offsetPoint(at.lat, at.lon, (360 * i) / 48, km * 1000));
+  return { type: 'Polygon', coordinates: [ring] };
+}
+
+function polygonsOf(geometry) {
+  if (!geometry) return [];
+  if (geometry.type === 'Polygon') return [geometry];
+  if (geometry.type === 'MultiPolygon') {
+    return (geometry.coordinates ?? []).map((coordinates) => ({ type: 'Polygon', coordinates }));
+  }
+  return [];
+}
+
+function coverPolygons(polygons, maxRes, minRes, maxCells) {
+  for (let resolution = maxRes; resolution >= minRes; resolution -= 1) {
+    const cells = uniqueCells(polygons.flatMap((polygon) => polygonToH3(polygon, resolution)));
+    if (cells.length > 0 && cells.length <= maxCells) return { cells, resolution };
+  }
+  const resolution = minRes;
+  return { cells: uniqueCells(polygons.flatMap((polygon) => polygonToH3(polygon, resolution))), resolution };
+}
+
+function coverBounds(bounds, maxRes = 8, minRes = 4, maxCells = 28) {
+  return coverPolygons([boundsPolygon(bounds)], maxRes, minRes, maxCells);
+}
+
+function pointCell(place, resolution) {
+  return coordinatesToH3(resolution)([place.at.lat, place.at.lon]);
+}
+
+function tilePoint(tileId, place) {
+  const key = TILE_AT[tileId];
+  if (key && place[key]) return place[key];
+  return place.at;
+}
+
+function isMarineZone(id) {
+  return /^(ANZ|AMZ|PZZ|GMZ|LHZ|LMZ|LSZ|LOZ|LEZ|SLZ|PKZ|PHZ)/.test(id);
+}
+
+function tileZones(tileId, place) {
+  const zones = place.zones ?? [];
+  if (tileId === 'alerts-marine') {
+    const marine = zones.filter(isMarineZone);
+    return marine.length ? marine : zones;
+  }
+  if (tileId.startsWith('alerts-') && tileId !== 'alerts-active') {
+    return zones.filter((id) => !isMarineZone(id));
+  }
+  return zones;
+}
+
+function zoneUrl(id) {
+  const kind = id.charAt(2) === 'C' ? 'county' : 'forecast';
+  return `https://api.weather.gov/zones/${kind}/${id}`;
+}
+
+async function zonePolygons(id, fetchImpl) {
+  if (zoneMemo.has(id)) return zoneMemo.get(id);
+  const pending = (async () => {
+    const res = await fetchImpl(zoneUrl(id), { headers: { accept: 'application/geo+json' } });
+    if (!res.ok) throw new Error(`zone ${id} ${res.status}`);
+    const body = await res.json();
+    return polygonsOf(body.geometry);
+  })();
+  zoneMemo.set(id, pending);
+  try {
+    return await pending;
+  } catch (err) {
+    zoneMemo.delete(id);
+    throw err;
+  }
+}
+
+/** H3 cells for the region a tile query applies to in this city. */
+export function tileRegion(tileId, place) {
+  const scope = TILE_SCOPE[tileId] ?? POINT;
+  if (scope.kind === 'radius') {
+    const covered = coverPolygons([radiusPolygon(place.at, scope.km)], scope.resolution, Math.max(1, scope.resolution - 2), 40);
+    const cells = covered.cells.length ? covered.cells : [pointCell(place, covered.resolution)];
+    return regionOf(scope, cells, covered.resolution, place);
+  }
+  if (scope.kind === 'country') {
+    const bounds = COUNTRY_BOUNDS[place.country];
+    if (bounds) {
+      const covered = coverBounds(bounds, 2, 0, 48);
+      const cells = covered.cells.length ? covered.cells : [pointCell(place, covered.resolution)];
+      return regionOf(scope, cells, covered.resolution, place);
+    }
+  }
+  if (scope.kind === 'bounds' || scope.kind === 'zones' || scope.kind === 'areas') {
+    const covered = coverBounds(place.bounds);
+    const cells = covered.cells.length ? covered.cells : [pointCell(place, covered.resolution)];
+    return regionOf(scope, cells, covered.resolution, place);
+  }
+  const resolution = scope.resolution ?? POINT.resolution;
+  const at = tilePoint(tileId, place);
+  const cells = [coordinatesToH3(resolution)([at.lat, at.lon])];
+  return regionOf(scope, cells, resolution, place);
+}
+
+/** Resolve zone tiles against NWS polygons, falling back to the city cover. */
+export async function resolveTileRegion(tileId, place, fetchImpl = fetch) {
+  const scope = TILE_SCOPE[tileId] ?? POINT;
+  if (scope.kind !== 'zones') return tileRegion(tileId, place);
+  const zones = tileZones(tileId, place);
+  if (!zones.length) return tileRegion(tileId, place);
+  try {
+    const polygons = (await Promise.all(zones.map((id) => zonePolygons(id, fetchImpl)))).flat();
+    if (!polygons.length) return tileRegion(tileId, place);
+    const covered = coverPolygons(polygons, 6, 3, 48);
+    if (!covered.cells.length) return tileRegion(tileId, place);
+    return regionOf(scope, covered.cells, covered.resolution, place);
+  } catch {
+    return tileRegion(tileId, place);
+  }
 }
 
 /** GeoJSON arrow at a current meter, pointing toward `towardDeg`. */
