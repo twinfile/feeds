@@ -2,14 +2,19 @@ import '@local-hosting/waystone/ui/elements-lite/register';
 import '@local-hosting/waystone/ui/theme.css';
 import { barChart, radarChart } from './viz.mjs';
 import { CITY_IDS, CITIES, PLACE, setCity } from './reading.mjs';
+import { ALERT_KIND_ROWS, alertKindFromTile, alertKindTile, alertKindsFor } from './alerts.mjs';
 import { loadTile, nextRandomTile, resetCityAlerts, TILES, tileVisible } from './tiles.mjs';
 import { regionBbox, regionFeatureCollection, tileRegion } from './region.mjs';
 
 const sheet = document.getElementById('sheet');
-const tabs = document.getElementById('cities');
+const citySplit = document.querySelector('.city-split');
 const cityCurrent = document.getElementById('city-current');
 const cityToggle = document.getElementById('city-toggle');
 const cityMenu = document.getElementById('city-menu');
+const alertSplit = document.querySelector('.alert-split');
+const alertCurrent = document.getElementById('alert-current');
+const alertToggle = document.getElementById('alert-toggle');
+const alertMenu = document.getElementById('alert-menu');
 const nextCard = document.getElementById('next-card');
 const cityMap = document.getElementById('city-map');
 let cityId = 'chattanooga';
@@ -46,6 +51,9 @@ function resetSheet(spec) {
   sheet.querySelector('.spark').removeAttribute('hidden');
   sheet.querySelector('.radar').innerHTML = '';
   sheet.querySelector('.radar').setAttribute('hidden', '');
+  const tip = sheet.querySelector('.chart-tip');
+  tip.hidden = true;
+  tip.textContent = '';
   sheet.querySelector('.label').textContent = spec.id;
   sheet.querySelector('.cite').textContent = 'waiting';
   sheet.querySelector('.cite').classList.remove('err');
@@ -71,6 +79,9 @@ function render(data) {
     spark.setAttribute('hidden', '');
     spark.innerHTML = '';
     radar.removeAttribute('hidden');
+    const tip = sheet.querySelector('.chart-tip');
+    tip.hidden = true;
+    tip.textContent = '';
     radarChart(radar, {
       image: data.image,
       bounds: data.bounds ?? PLACE.bounds,
@@ -79,7 +90,7 @@ function render(data) {
     radar.setAttribute('hidden', '');
     radar.innerHTML = '';
     spark.removeAttribute('hidden');
-    barChart(spark, data.series, data.nowIndex);
+    barChart(spark, data.series, data.nowIndex, data.unit);
   }
   const key = `${data.t ?? ''}:${text}`;
   if (lastKey && lastKey !== key) {
@@ -123,10 +134,20 @@ function cityMenuOpen() {
   return !cityMenu.hidden;
 }
 
+function alertMenuOpen() {
+  return !alertMenu.hidden;
+}
+
 function setCityMenu(open) {
   cityMenu.hidden = !open;
   cityCurrent.setAttribute('aria-expanded', open ? 'true' : 'false');
   cityToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function setAlertMenu(open) {
+  alertMenu.hidden = !open;
+  alertCurrent.setAttribute('aria-expanded', open ? 'true' : 'false');
+  alertToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 function paintTabs() {
@@ -137,6 +158,26 @@ function paintTabs() {
     item.setAttribute('aria-selected', selected ? 'true' : 'false');
   }
   setCityMenu(false);
+}
+
+function alertsAvailable() {
+  return Boolean(PLACE.zones?.length);
+}
+
+function paintAlerts() {
+  const available = alertsAvailable();
+  alertSplit.hidden = !available;
+  const kind = alertKindFromTile(cardId);
+  const row = ALERT_KIND_ROWS.find((item) => item.id === kind);
+  alertCurrent.textContent = row?.name ?? 'Alerts';
+  const offered = new Set(alertKindsFor(PLACE).map((item) => item.id));
+  for (const item of alertMenu.querySelectorAll('[data-alert]')) {
+    const selected = item.dataset.alert === kind;
+    const allowed = offered.has(item.dataset.alert);
+    item.closest('li').hidden = selected || !allowed;
+    item.setAttribute('aria-selected', selected ? 'true' : 'false');
+  }
+  setAlertMenu(false);
 }
 
 function emergeSheet() {
@@ -180,7 +221,7 @@ async function showRegionOnMap(region) {
   if (typeof cityMap.setBounds === 'function' && bbox.every(Number.isFinite)) {
     const maxZoom = region.resolution >= 8 ? 15 : 12;
     await cityMap.setBounds(bbox, {
-      padding: { top: 72, right: 56, bottom: 320, left: 56 },
+      padding: { top: 72, right: 56, bottom: 460, left: 56 },
       duration: 280,
       maxZoom,
     });
@@ -215,6 +256,7 @@ async function showCard(id, snapshot, { emerge = true } = {}) {
   const spec = specById(id);
   cardId = spec.id;
   lastKey = '';
+  paintAlerts();
   resetSheet(spec);
   const row = snapshot[spec.id];
   if (row && !row.error) render(row);
@@ -229,11 +271,18 @@ async function showCity(id, all) {
   setCity(cityId);
   resetCityAlerts();
   paintTabs();
+  paintAlerts();
   void showCityMap(PLACE);
   if (location.hash.slice(1) !== cityId) history.replaceState(null, '', `#${cityId}`);
   const snapshot = snapshotFor(all, cityId);
   const nextId = nextRandomTile(cityCardIds(), '');
   await showCard(nextId, snapshot);
+}
+
+async function showAlertKind(kind, all) {
+  if (!alertsAvailable()) return;
+  const snapshot = snapshotFor(all, cityId);
+  await showCard(alertKindTile(kind), snapshot);
 }
 
 async function jumpRandom(all) {
@@ -245,20 +294,42 @@ async function jumpRandom(all) {
 const snapshot = await readSnapshot();
 const hash = location.hash.slice(1);
 const start = CITY_IDS.includes(hash) ? hash : PLACE.id;
-cityCurrent.addEventListener('click', () => setCityMenu(!cityMenuOpen()));
-cityToggle.addEventListener('click', () => setCityMenu(!cityMenuOpen()));
+cityCurrent.addEventListener('click', () => {
+  setAlertMenu(false);
+  setCityMenu(!cityMenuOpen());
+});
+cityToggle.addEventListener('click', () => {
+  setAlertMenu(false);
+  setCityMenu(!cityMenuOpen());
+});
 cityMenu.addEventListener('click', (event) => {
   const button = event.target.closest('[data-city]');
   if (!button) return;
   setCityMenu(false);
   void showCity(button.dataset.city, snapshot);
 });
-document.addEventListener('click', (event) => {
-  if (!cityMenuOpen() || tabs.contains(event.target)) return;
+alertCurrent.addEventListener('click', () => {
   setCityMenu(false);
+  setAlertMenu(!alertMenuOpen());
+});
+alertToggle.addEventListener('click', () => {
+  setCityMenu(false);
+  setAlertMenu(!alertMenuOpen());
+});
+alertMenu.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-alert]');
+  if (!button) return;
+  setAlertMenu(false);
+  void showAlertKind(button.dataset.alert, snapshot);
+});
+document.addEventListener('click', (event) => {
+  if (cityMenuOpen() && !citySplit.contains(event.target)) setCityMenu(false);
+  if (alertMenuOpen() && !alertSplit.contains(event.target)) setAlertMenu(false);
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setCityMenu(false);
+  if (event.key !== 'Escape') return;
+  setCityMenu(false);
+  setAlertMenu(false);
 });
 nextCard.addEventListener('click', () => {
   void jumpRandom(snapshot);

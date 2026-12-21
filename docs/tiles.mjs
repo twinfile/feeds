@@ -169,6 +169,7 @@ async function loadForecastLow() {
 let alertMemo = { city: '', promise: null };
 
 function cityAlerts() {
+  if (!PLACE.zones?.length) return Promise.resolve([]);
   if (alertMemo.city !== PLACE.id) {
     alertMemo = { city: PLACE.id, promise: alertsActive({ zones: PLACE.zones }) };
   }
@@ -227,6 +228,10 @@ async function loadAlertFire() {
 async function loadAlertMarine() {
   if (!PLACE.marine) return unavailable(`No marine alerts for ${PLACE.name}`);
   return loadAlertKind('marine', 'No marine alerts');
+}
+
+async function loadAlertOther() {
+  return loadAlertKind('other', 'No other alerts');
 }
 
 /** Twelve live cards for each demo city. */
@@ -723,6 +728,7 @@ export const TILES = [
   { id: 'alerts-wind', domain: 'alerts', name: 'Wind alerts', load: loadAlertWind },
   { id: 'alerts-fire', domain: 'alerts', name: 'Fire weather', load: loadAlertFire },
   { id: 'alerts-marine', domain: 'alerts', name: 'Marine alerts', load: loadAlertMarine },
+  { id: 'alerts-other', domain: 'alerts', name: 'Other alerts', load: loadAlertOther },
   { id: 'storm-reports', domain: 'alerts', name: 'Storm reports', load: loadStormReports },
   { id: 'earthquakes', domain: 'hazards', name: 'Earthquakes', load: loadQuakes },
   { id: 'fires', domain: 'hazards', name: 'Fires', load: loadFires },
