@@ -53,10 +53,3 @@ export function barRects(values, width = 220, height = 56, pad = 2, nowIndex) {
     };
   });
 }
-
-export function seriesMeter(value, values) {
-  const nums = (values ?? []).filter((v) => typeof v === 'number' && Number.isFinite(v));
-  if (typeof value !== 'number' || !Number.isFinite(value) || !nums.length) return 18;
-  const scale = seriesScale(nums.includes(value) ? nums : [...nums, value]);
-  return Math.max(8, Math.min(100, frac(value, scale) * 100));
-}

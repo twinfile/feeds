@@ -44,78 +44,116 @@
     z-index: 2;
     pointer-events: none;
     width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 0 16px 20px;
   }
-  #cities, #board, .tile { pointer-events: auto; }
+  #cities, .city-split, .tile, #next-card, #city-menu { pointer-events: auto; }
   #cities {
     display: flex;
-    gap: 8px;
     width: min(1120px, calc(100% - 32px));
     margin: 0 auto 20px;
-    flex-wrap: wrap;
   }
-  #cities button {
+  .city-split {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px #0004;
+  }
+  #city-current, #city-toggle, #city-menu button {
     appearance: none;
     border: 0;
-    border-radius: 999px;
-    padding: 8px 14px;
-    background: #171a21;
-    color: #c5c9d2;
+    background: transparent;
+    color: inherit;
     font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     cursor: pointer;
   }
-  #cities button[aria-selected="true"] {
-    background: var(--blue);
+  #city-current {
+    padding: 8px 14px;
+    border-radius: 999px 0 0 999px;
+  }
+  #city-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    padding: 0;
+    border-left: 1px solid #ffffff66;
+    border-radius: 0 999px 999px 0;
+  }
+  #city-toggle svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+  #city-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 3;
+    min-width: 100%;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: #171a21;
+    border-radius: 14px;
+    box-shadow: 0 12px 28px #0007;
+  }
+  #city-menu[hidden], #city-menu li[hidden] { display: none; }
+  #city-menu button {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: #c5c9d2;
+    text-align: left;
+  }
+  #city-menu button:hover,
+  #city-menu button:focus-visible {
+    background: #242833;
     color: #fff;
   }
-  #board {
-    --side-w: min(220px, 28vw);
-    --focus-w: min(360px, 42vw);
-    width: 100%;
-    display: flex;
-    align-items: flex-end;
-    gap: 18px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: calc(50% - var(--focus-w) / 2);
-    padding: 12px calc(50% - var(--focus-w) / 2) 20px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-  }
-  .tile[hidden] { display: none; }
   .tile {
-    display: grid;
-    flex: 0 0 var(--side-w);
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "kind pill"
-      "name value"
-      "spark spark"
-      "radar radar"
-      "meta meta"
-      "meter meter";
-    gap: 8px 12px;
-    align-items: start;
-    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    width: min(380px, calc(100vw - 32px));
     background: var(--card);
     color: var(--ink);
-    border-radius: 22px;
-    box-shadow: 0 10px 28px #0006;
-    scroll-snap-align: center;
-    transform: scale(0.82);
-    transform-origin: center bottom;
-    opacity: 0.78;
-    transition: transform .22s ease, opacity .22s ease, flex-basis .22s ease, box-shadow .22s ease;
-  }
-  .tile.is-focus {
-    flex-basis: var(--focus-w);
-    transform: scale(1);
-    opacity: 1;
-    z-index: 2;
+    border-radius: 22px 22px 18px 18px;
     box-shadow: 0 18px 40px #0008;
+    overflow: hidden;
+    transform: translateY(calc(100% + 28px));
+    transition: transform .38s cubic-bezier(.2, .8, .2, 1);
   }
+  .tile.is-open { transform: translateY(0); }
+  .tile header,
+  .tile .content,
+  .tile .card-foot {
+    padding: 12px 16px;
+  }
+  .tile header { padding-top: 10px; }
+  .tile .content,
+  .tile .card-foot { border-top: 1px solid var(--line); }
+  .sheet-handle {
+    width: 42px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 999px;
+    background: #d5d9e2;
+  }
+  .head-top,
+  .head-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+  }
+  .head-main { margin-top: 8px; align-items: end; }
   .kind {
-    grid-area: kind;
     margin: 0;
     font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     letter-spacing: .12em;
@@ -123,8 +161,6 @@
     color: var(--muted);
   }
   .pill {
-    grid-area: pill;
-    justify-self: end;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -144,26 +180,25 @@
   }
   .pill.pulse i { animation: pulse 1.1s ease-out; }
   @keyframes pulse { 40% { box-shadow: 0 0 0 6px #3b82f655; } }
-  h2 { grid-area: name; margin: 2px 0 0; font: 650 16px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  h2 { margin: 0; font: 650 16px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   .value {
-    grid-area: value;
-    justify-self: end;
     font: 700 28px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     letter-spacing: -.04em;
     font-variant-numeric: tabular-nums;
   }
   .value.text { font-size: 16px; letter-spacing: 0; max-width: 14ch; text-align: right; }
   .value small { margin-left: 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
-  .spark { grid-area: spark; width: 100%; height: 56px; display: block; }
+  .spark { width: 100%; height: 56px; display: block; }
+  .spark[hidden] { display: none; }
   .spark .bar { fill: var(--bar); }
   .spark .bar.now { fill: var(--bar-now); }
-  .radar { grid-area: radar; width: 100%; height: auto; display: block; border-radius: 14px; background: #f4f7fb; }
+  .radar { width: 100%; height: auto; display: block; border-radius: 14px; background: #f4f7fb; }
   .radar[hidden] { display: none; }
   .meta {
-    grid-area: meta;
     display: flex;
     justify-content: space-between;
     gap: 12px;
+    margin-bottom: 10px;
     font: 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: var(--muted);
   }
@@ -174,19 +209,16 @@
     white-space: nowrap;
     max-width: 62%;
   }
-  .meter {
-    grid-area: meter;
-    height: 6px;
+  #next-card {
+    appearance: none;
+    border: 0;
     border-radius: 999px;
-    background: #e8edf5;
-    overflow: hidden;
-  }
-  .meter span {
-    display: block;
-    height: 100%;
-    width: 62%;
+    width: 100%;
+    padding: 10px 14px;
     background: var(--blue);
-    border-radius: inherit;
+    color: #fff;
+    font: 700 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    cursor: pointer;
   }
   .err, .tile.err .cite { color: #c2410c; }
   @media (prefers-reduced-motion: reduce) {
@@ -201,17 +233,45 @@
   <ws-map id="city-map" provider="open-maps" lat="35.0456" lng="-85.3097" zoom="11" hide-controls></ws-map>
 </div>
 <main>
-  <div id="cities" role="tablist" aria-label="Demo city">
-    <button type="button" role="tab" data-city="chattanooga" aria-selected="true">Chattanooga</button>
-    <button type="button" role="tab" data-city="boston" aria-selected="false">Boston</button>
-    <button type="button" role="tab" data-city="inglewood" aria-selected="false">Inglewood</button>
-    <button type="button" role="tab" data-city="tokyo" aria-selected="false">Tokyo</button>
-    <button type="button" role="tab" data-city="dubai" aria-selected="false">Dubai</button>
-    <button type="button" role="tab" data-city="montreal" aria-selected="false">Montreal</button>
+  <div id="cities">
+    <div class="city-split">
+      <button type="button" id="city-current" aria-haspopup="listbox" aria-expanded="false" aria-controls="city-menu">Chattanooga</button>
+      <button type="button" id="city-toggle" aria-label="Choose city" aria-haspopup="listbox" aria-expanded="false" aria-controls="city-menu">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.2 6 8l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul id="city-menu" role="listbox" hidden>
+        <li role="none"><button type="button" role="option" data-city="chattanooga">Chattanooga</button></li>
+        <li role="none"><button type="button" role="option" data-city="boston">Boston</button></li>
+        <li role="none"><button type="button" role="option" data-city="inglewood">Inglewood</button></li>
+        <li role="none"><button type="button" role="option" data-city="tokyo">Tokyo</button></li>
+        <li role="none"><button type="button" role="option" data-city="dubai">Dubai</button></li>
+        <li role="none"><button type="button" role="option" data-city="montreal">Montreal</button></li>
+      </ul>
+    </div>
   </div>
 </main>
 <footer id="tile-footer">
-  <div id="board" role="tabpanel" aria-live="polite" aria-label="Live tiles"></div>
+  <article id="sheet" class="tile" aria-live="polite" aria-label="Live card">
+    <header>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="head-top">
+        <p class="kind">weather</p>
+        <span class="pill"><i></i>LIVE</span>
+      </div>
+      <div class="head-main">
+        <h2>Live card</h2>
+        <div class="value">—</div>
+      </div>
+    </header>
+    <div class="content">
+      <svg class="spark" viewBox="0 0 220 56" preserveAspectRatio="none" role="img" aria-label="Card bars"></svg>
+      <svg class="radar" hidden></svg>
+    </div>
+    <footer class="card-foot">
+      <div class="meta"><span class="label">waiting</span><span class="cite">waiting</span></div>
+      <button type="button" id="next-card">Random card</button>
+    </footer>
+  </article>
 </footer>
 <script type="module" src="./app.js"></script>
 </body>

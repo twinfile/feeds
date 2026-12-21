@@ -268,6 +268,14 @@ export function tileVisible(spec, place = PLACE) {
   return (CITY_TILES[city.id] ?? CITY_TILES.chattanooga).includes(spec.id);
 }
 
+/** Pick a random city card, skipping the one already on the sheet. */
+export function nextRandomTile(ids, currentId, random = Math.random) {
+  const pool = ids.filter((id) => id !== currentId);
+  const list = pool.length ? pool : ids;
+  if (!list.length) return '';
+  return list[Math.floor(random() * list.length)];
+}
+
 async function loadQuakes() {
   const rows = await earthquakes({ at: PLACE.at, days: 14, radiusKm: 400, includeSignificant: false });
   const series = nums(rows.map((row) => row.mag)).slice(0, 18).reverse();
