@@ -35,7 +35,9 @@
     "build": "tsc -p tsconfig.build.json",
     "pages": "yarn catalog && yarn build && node scripts/build-pages.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "pretest": "yarn build",
     "test": "vitest run",
+    "pretest:agent": "yarn build",
     "test:agent": "vitest run",
     "prepublishOnly": "yarn build"
   },

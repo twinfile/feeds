@@ -15,6 +15,23 @@ describe('http', () => {
     const io = { fetch: async () => textResponse('latitude,longitude\n1,2\n') };
     await expect(getText('https://example.test/csv', io)).resolves.toMatch(/latitude/);
   });
+
+  it('reads response bytes when Node Buffer is missing', async () => {
+    const real = globalThis.Buffer;
+    const bytes = new TextEncoder().encode(JSON.stringify({ tempC: 7.8 }));
+    const body = {
+      ok: true,
+      status: 200,
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    } as Response;
+    Reflect.deleteProperty(globalThis, 'Buffer');
+    try {
+      const io = { fetch: async () => body };
+      await expect(getJson('https://example.test/now', io)).resolves.toEqual({ tempC: 7.8 });
+    } finally {
+      globalThis.Buffer = real;
+    }
+  });
 });
 
 describe('parse helpers', () => {

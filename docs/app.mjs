@@ -125,7 +125,8 @@ function fail(article, err, fallback) {
     return;
   }
   const cite = article.querySelector('.cite');
-  cite.textContent = err instanceof Error ? err.message : (fallback?.error ?? 'reading failed');
+  const raw = err instanceof Error ? err.message : (fallback?.error ?? 'reading failed');
+  cite.textContent = raw.replace(/^fetch failed for https?:\/\/[^?\s]+(?:\?.*)?$/, 'reading unavailable');
   cite.classList.add('err');
   article.classList.add('err');
 }
