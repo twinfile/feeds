@@ -10,7 +10,17 @@ export type { RadarComposite, RadarFrame } from './types/radar.js';
 export type { BikeStation, GtfsRoute, GtfsStop, TransitStopTime, TransitTripUpdate, TransitVehicle } from './types/transit.js';
 export type { AisStreamUpdate, BuoyObservation, PlatformObservation, PlatformReading, Vessel } from './types/sea.js';
 export type { CloseApproach, OrbitalElements, WildlifeObservation } from './types/science.js';
-export type { GisFeature, RoadClosure } from './types/civic.js';
+export type {
+  CountyAcsMobility,
+  CountyIrsMigration,
+  CountyLodesJobs,
+  CountyPepMigration,
+  DemographicField,
+  GisFeature,
+  RoadClosure,
+  SviTract,
+  ZipDemographics,
+} from './types/civic.js';
 export type { Launch } from './science/launches.js';
 export type { Capability, CapabilityQuery, FeedDomain, FeedKind, FeedPlace, FeedTag, FeedTime, TagTaxonomy } from './types/capability.js';
 export { FeedError } from './error.js';
@@ -94,9 +104,46 @@ export {
   irsCountyMigrationUrls,
   lodesWacUrl,
   tigerZipUrl,
+  censusTableRows,
   type CensusTableQuery,
   type TigerLayer,
 } from './civic/census.js';
+export {
+  CENSUS_ACS_DEFAULT_YEAR,
+  CENSUS_DEFAULT_FIELDS,
+  CENSUS_PEP_DEFAULT_VINTAGE,
+  CENSUS_VARIABLES,
+  ZIP_DEMOGRAPHIC_VARS,
+  parseZipDemographics,
+  zipDemographics,
+  type ZipDemographicsQuery,
+} from './civic/demographics.js';
+export {
+  CENSUS_MIGRATION_ACS_VARS,
+  IRS_MIGRATION_DEFAULT_VINTAGE,
+  countyAcsMobility,
+  countyIrsMigration,
+  countyPepMigration,
+  mergeIrsInflowOutflow,
+  parseCountyAcsMobilityRow,
+  parseCountyPepMigrationRow,
+  parseIrsInflowCsv,
+  parseIrsOutflowCsv,
+  type CountyAcsMobilityQuery,
+  type CountyIrsMigrationQuery,
+  type CountyPepMigrationQuery,
+} from './civic/migration.js';
+export {
+  LODES_DEFAULT_YEAR,
+  LODES_STATE_ABBRS,
+  aggregateLodesWacLines,
+  countyFipsFromWGeocode,
+  countyLodesJobs,
+  parseLodesWacLine,
+  resolveLodesYear,
+  type CountyLodesJobsQuery,
+} from './civic/lodes.js';
+export { parseSviTracts, sviTracts } from './civic/svi.js';
 export { unzipCsvText, unzipFiles } from './zip.js';
 export { caltransClosures, type CaltransQuery } from './roads/caltrans.js';
 export { fetchIpawsArchive, ipawsAlerts, ipawsArchiveRows, type IpawsArchiveQuery, type IpawsQuery } from './alerts/ipaws.js';

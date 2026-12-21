@@ -49,6 +49,23 @@ async function fetchCensusTable(url: string, io: FeedIo): Promise<unknown> {
   return getJson(url, { ...io, timeoutMs: io.timeoutMs ?? 40_000, maxBytes: io.maxBytes ?? 80_000_000 });
 }
 
+/** Census ACS/PEP JSON table as header-keyed rows. */
+export function censusTableRows(payload: unknown): Record<string, string>[] {
+  if (!Array.isArray(payload) || payload.length < 2) return [];
+  const header = payload[0];
+  if (!Array.isArray(header)) return [];
+  const headers = header.map((cell) => String(cell));
+  const rows: Record<string, string>[] = [];
+  for (let i = 1; i < payload.length; i++) {
+    const values = payload[i];
+    if (!Array.isArray(values)) continue;
+    const row: Record<string, string> = {};
+    for (let j = 0; j < headers.length; j++) row[headers[j]!] = String(values[j] ?? '');
+    rows.push(row);
+  }
+  return rows;
+}
+
 /** Census ACS 5-year table rows as the provider JSON array. */
 export async function fetchCensusAcs(query: CensusTableQuery): Promise<unknown> {
   return fetchCensusTable(buildCensusAcsUrl(query), query);

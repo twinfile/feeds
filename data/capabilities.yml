@@ -788,6 +788,66 @@
   returns: string
   query: [kind, code]
 
+- id: zip-demographics
+  kind: capability
+  fn: zipDemographics
+  name: ACS 5-year demographics for a ZIP
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: ZipDemographics
+  query: [zip, apiKey, year]
+
+- id: county-pep-migration
+  kind: capability
+  fn: countyPepMigration
+  name: Census PEP county net migration
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: CountyPepMigration[]
+  query: [apiKey, vintage]
+
+- id: county-acs-mobility
+  kind: capability
+  fn: countyAcsMobility
+  name: ACS B07003 county mobility
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [census]
+  returns: CountyAcsMobility[]
+  query: [apiKey, year]
+
+- id: county-irs-migration
+  kind: capability
+  fn: countyIrsMigration
+  name: IRS SOI county tax-return migration
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [irs]
+  returns: CountyIrsMigration[]
+  query: [vintage]
+
+- id: county-lodes-jobs
+  kind: capability
+  fn: countyLodesJobs
+  name: LODES workplace jobs by county
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [lodes]
+  returns: CountyLodesJobs[]
+  query: [year, states]
+
+- id: svi-tracts
+  kind: capability
+  fn: sviTracts
+  name: CDC/ATSDR Social Vulnerability Index tracts
+  tags: [civic, past, country]
+  basis: [historical]
+  providers: [cdcSvi]
+  returns: SviTract[]
+  query: []
+
 - id: census-acs
   kind: primitive
   fn: fetchCensusAcs

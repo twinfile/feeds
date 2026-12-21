@@ -80,6 +80,10 @@ export const CITATIONS = {
   vrs: SOURCES.vrs.citation,
   launchLibrary: SOURCES.launchLibrary.citation,
   ipaws: SOURCES.ipaws.citation,
+  census: SOURCES.census.citation,
+  lodes: SOURCES.lodes.citation,
+  irs: SOURCES.irs.citation,
+  cdcSvi: SOURCES.cdcSvi.citation,
 } as const satisfies Record<string, Citation>;
 
 /** Named catalog row. New YAML sources are available without a schema edit. */
