@@ -16,7 +16,7 @@ import { harborCurrent, harborWind, tide, tideDatums, tideFloodLevels, tidePredi
 import { riverGauge, riverGauges } from '../dist/water/nwps.js';
 import { waterGauges } from '../dist/water/usgs.js';
 import { alertsOfKind } from './alerts.mjs';
-import { CITY_IDS, citeOf, nums, PLACE, setCity, tileFrom, ymd } from './reading.mjs';
+import { CITY_IDS, citeOf, nearestIndex, nums, pastHours, PLACE, sampleSeries, setCity, tileFrom, ymd } from './reading.mjs';
 
 function tile(partial) {
   return {
@@ -82,6 +82,7 @@ async function loadWeatherNow() {
     label: `${data.station} · ${data.label}`,
     citation: data.citation,
     series: data.series,
+    nowIndex: 0,
     wx: data.wx,
     t: data.t,
     digits: 1,
@@ -97,6 +98,7 @@ async function loadWeatherForecast() {
     label: `${series.length}h window`,
     citation: citeOf(rec),
     series,
+    nowIndex: 0,
     wx: rec.hourly[0]?.wx,
     t: rec.t,
     digits: 1,
@@ -112,6 +114,7 @@ async function loadForecastWind() {
     label: rec.hourly[0]?.windDir == null ? `${series.length}h wind` : `From ${Math.round(rec.hourly[0].windDir)}°`,
     citation: citeOf(rec),
     series,
+    nowIndex: 0,
     t: rec.t,
     digits: 1,
   });
@@ -127,6 +130,7 @@ async function loadForecastRain() {
     label: `Peak ${peak.toFixed(1)} mm/h`,
     citation: citeOf(rec),
     series,
+    nowIndex: 0,
     t: rec.t,
     digits: 1,
   });
@@ -141,6 +145,7 @@ async function loadForecastHigh() {
     label: today?.date ?? PLACE.name,
     citation: citeOf(rec),
     series: nums(rec.daily.map((day) => day.maxC)),
+    nowIndex: 0,
     t: rec.t,
     digits: 1,
   });
@@ -155,6 +160,7 @@ async function loadForecastLow() {
     label: today?.date ?? PLACE.name,
     citation: citeOf(rec),
     series: nums(rec.daily.map((day) => day.minC)),
+    nowIndex: 0,
     t: rec.t,
     digits: 1,
   });
@@ -182,7 +188,9 @@ function alertTile(rows, empty) {
     unit: rows.length === 1 ? 'alert' : 'alerts',
     label: top?.event ?? empty,
     citation: citeOf(top) || 'NOAA National Weather Service',
-    series: rows.map((row) => row.severity).slice(0, 18),
+    series: rows.map((row) => row.severity + 1).slice(0, 18),
+    nowIndex: -1,
+    meter: rows.length ? Math.min(100, rows.length * 25) : 8,
     t: top?.t,
     digits: 0,
   });
@@ -270,6 +278,7 @@ async function loadQuakes() {
     label: rows.length ? `${rows.length} nearby · ${top.place}` : 'None in 400 km / 14 d',
     citation: citeOf(top) || 'U.S. Geological Survey',
     series,
+    nowIndex: series.length ? series.length - 1 : undefined,
     t: top?.t,
     digits: 1,
   });
@@ -296,7 +305,9 @@ async function loadSpace() {
     unit: 'Kp',
     label: rec.xrayClass ? `X-ray ${rec.xrayClass}` : `Wind ${rec.solarWindKmS ?? '—'} km/s`,
     citation: citeOf(rec),
-    series: nums([rec.kp, rec.kpPeakNext36h]),
+    series: sampleSeries(rec.kpSeries ?? nums([rec.kp]), 18),
+    nowIndex: rec.kpSeries?.length ? sampleSeries(rec.kpSeries, 18).length - 1 : 0,
+    meter: typeof rec.kp === 'number' ? (rec.kp / 9) * 100 : undefined,
     t: rec.t,
     digits: 1,
   });
@@ -322,14 +333,22 @@ async function loadHolidays() {
   });
 }
 
+function airSeries(rec, pick) {
+  const series = pastHours(rec.hourly, pick);
+  return { series, nowIndex: series.length ? series.length - 1 : undefined };
+}
+
 async function loadAir() {
   const rec = await cityAir();
+  const graph = airSeries(rec, (row) => row.aqi);
   return tile({
     value: rec.aqi,
     unit: 'AQI',
     label: `PM2.5 ${rec.pm25 ?? '—'} · UV ${rec.uv ?? '—'}`,
     citation: citeOf(rec),
-    series: nums([rec.pm25, rec.pm10, rec.ozone]),
+    series: graph.series,
+    nowIndex: graph.nowIndex,
+    meter: typeof rec.aqi === 'number' ? rec.aqi : undefined,
     t: rec.t,
     digits: 0,
   });
@@ -337,12 +356,15 @@ async function loadAir() {
 
 async function loadAirUv() {
   const rec = await cityAir();
+  const graph = airSeries(rec, (row) => row.uv);
   return tile({
     value: rec.uv,
     unit: 'UV',
     label: rec.uvMaxToday == null ? PLACE.name : `Max today ${rec.uvMaxToday}`,
     citation: citeOf(rec),
-    series: nums([rec.uv, rec.uvClearSky, rec.uvMaxToday]),
+    series: graph.series,
+    nowIndex: graph.nowIndex,
+    meter: typeof rec.uv === 'number' ? (rec.uv / 11) * 100 : undefined,
     t: rec.t,
     digits: 1,
   });
@@ -350,12 +372,14 @@ async function loadAirUv() {
 
 async function loadAirPm25() {
   const rec = await cityAir();
+  const graph = airSeries(rec, (row) => row.pm25);
   return tile({
     value: rec.pm25,
     unit: 'µg/m³',
     label: rec.pm10 == null ? `AQI ${rec.aqi ?? '—'}` : `PM10 ${rec.pm10}`,
     citation: citeOf(rec),
-    series: nums([rec.pm25, rec.pm10, rec.dust]),
+    series: graph.series,
+    nowIndex: graph.nowIndex,
     t: rec.t,
     digits: 1,
   });
@@ -363,13 +387,16 @@ async function loadAirPm25() {
 
 async function loadRadiation() {
   const rows = await radiation({ at: PLACE.at, distanceM: 80_000, timeoutMs: 40_000, ...pageIo() });
-  const top = [...rows].sort((a, b) => b.t - a.t)[0];
+  const ordered = [...rows].sort((a, b) => a.t - b.t);
+  const top = ordered.at(-1);
+  const series = sampleSeries(ordered.map((row) => row.value), 18);
   return tile({
     value: top?.value ?? 0,
     unit: top?.unit ?? 'cpm',
     label: rows.length ? `${rows.length} readings` : 'No recent Safecast hits',
     citation: citeOf(top) || 'Safecast',
-    series: nums(rows.map((row) => row.value)).slice(0, 18),
+    series,
+    nowIndex: series.length ? series.length - 1 : undefined,
     t: top?.t,
     digits: 1,
   });
@@ -383,7 +410,8 @@ async function loadTide() {
     unit: 'm MSL',
     label: `${PLACE.tideName ?? PLACE.name} ${PLACE.tide} · ${rec.trend}`,
     citation: citeOf(rec),
-    series: nums(rec.samples.map((row) => row.levelM)),
+    series: sampleSeries(rec.samples.map((row) => row.levelM), 24),
+    nowIndex: sampleSeries(rec.samples.map((row) => row.levelM), 24).length - 1,
     t: rec.t,
     digits: 2,
   });
@@ -398,7 +426,12 @@ async function loadTidePredictions() {
     unit: next ? `m ${next.type === 'H' ? 'high' : 'low'}` : 'm',
     label: next ? new Date(next.t).toISOString().slice(11, 16) + 'Z' : `${PLACE.tideName ?? PLACE.name} tide`,
     citation: citeOf(rec),
-    series: nums(rec.samples.map((row) => row.levelM)),
+    series: sampleSeries(rec.samples.map((row) => row.levelM), 24),
+    nowIndex: nearestIndex(
+      rec.samples.length <= 24
+        ? rec.samples.map((row) => row.t)
+        : Array.from({ length: 24 }, (_, i) => rec.samples[Math.round((i * (rec.samples.length - 1)) / 23)].t),
+    ),
     t: rec.t,
     digits: 2,
   });
@@ -412,7 +445,6 @@ async function loadTideDatums() {
     unit: 'm MHHW',
     label: `MSL ${rec.mslM.toFixed(2)} · MLLW ${rec.mllwM.toFixed(2)}`,
     citation: 'NOAA Tides and Currents',
-    series: [rec.mllwM, rec.mslM, rec.mhhwM],
     digits: 2,
   });
 }
@@ -425,7 +457,6 @@ async function loadTideFlood() {
     unit: 'm minor',
     label: `Mod ${rec.moderateM ?? '—'} · Maj ${rec.majorM ?? '—'}`,
     citation: 'NOAA Tides and Currents',
-    series: nums([rec.minorM, rec.moderateM, rec.majorM]),
     digits: 2,
   });
 }
@@ -438,6 +469,8 @@ async function loadWaterTemp() {
     unit: '°C',
     label: `${PLACE.waterTempName ?? PLACE.name} ${PLACE.waterTemp}`,
     citation: citeOf(rec),
+    series: sampleSeries((rec.samples ?? []).map((row) => row.valueC), 24),
+    nowIndex: sampleSeries((rec.samples ?? []).map((row) => row.valueC), 24).length - 1,
     t: rec.t,
     digits: 1,
   });
@@ -451,6 +484,8 @@ async function loadHarborCurrent() {
     unit: 'm/s',
     label: `Toward ${Math.round(rec.towardDeg)}°`,
     citation: citeOf(rec),
+    series: sampleSeries((rec.samples ?? []).map((row) => row.speedMps), 24),
+    nowIndex: sampleSeries((rec.samples ?? []).map((row) => row.speedMps), 24).length - 1,
     t: rec.t,
     digits: 2,
   });
@@ -464,6 +499,8 @@ async function loadHarborWind() {
     unit: 'm/s',
     label: rec.fromDeg == null ? (PLACE.windName ?? PLACE.name) : `From ${Math.round(rec.fromDeg)}°`,
     citation: citeOf(rec),
+    series: sampleSeries((rec.samples ?? []).map((row) => row.speedMps), 24),
+    nowIndex: sampleSeries((rec.samples ?? []).map((row) => row.speedMps), 24).length - 1,
     t: rec.t,
     digits: 1,
   });
@@ -483,6 +520,7 @@ async function loadClimateHistory() {
     label: last ? `${last.date} · low ${last.minC ?? '—'}°C` : `${PLACE.station} climate`,
     citation: 'NOAA Regional Climate Centers ACIS',
     series,
+    nowIndex: series.length ? series.length - 1 : undefined,
     digits: 1,
   });
 }
@@ -499,7 +537,6 @@ async function loadClimateNormals() {
     unit: '°C normal',
     label: `Low ${rec.lowC ?? '—'} · rec ${rec.recordHighC ?? '—'} (${rec.recordHighYear ?? '—'})`,
     citation: citeOf(rec),
-    series: nums([rec.lowC, rec.highC, rec.recordHighC]),
     t: rec.t,
     digits: 1,
   });
@@ -533,6 +570,8 @@ async function loadAirNowAreas() {
     label: top ? `${top.name} · ${top.pollutant} · ${top.category}` : `No ${PLACE.name} area row`,
     citation: 'EPA AirNow',
     series: nums(rows.map((row) => row.aqi)),
+    nowIndex: Math.max(0, rows.findIndex((row) => row.aqi === top?.aqi)),
+    meter: typeof top?.aqi === 'number' ? top.aqi : undefined,
     t: top?.t,
     digits: 0,
   });
@@ -548,6 +587,7 @@ async function loadAirNowMonitors() {
     label: top ? `${rows.length} sites · ${top.name}` : 'No monitors in bounds',
     citation: citeOf(top) || 'EPA AirNow',
     series: nums(pm).slice(0, 18),
+    nowIndex: 0,
     t: top?.t,
     digits: 1,
   });
@@ -555,11 +595,20 @@ async function loadAirNowMonitors() {
 
 async function loadStormReports() {
   const rows = await stormReports({ offices: PLACE.offices, bounds: PLACE.bounds, hours: 24, timeoutMs: 40_000 });
+  const now = Date.now();
+  const buckets = Array.from({ length: 24 }, () => 0);
+  for (const row of rows) {
+    const ageH = Math.floor((now - row.t) / 3600e3);
+    if (ageH >= 0 && ageH < 24) buckets[23 - ageH] += 1;
+  }
   return tile({
     value: rows.length,
     unit: rows.length === 1 ? 'report' : 'reports',
     label: rows[0] ? `${rows[0].kind}${rows[0].city ? ` · ${rows[0].city}` : ''}` : 'No LSR in 24 h',
     citation: citeOf(rows) || 'Iowa Environmental Mesonet',
+    series: rows.length ? buckets : [],
+    nowIndex: 23,
+    meter: rows.length ? Math.min(100, rows.length * 20) : 8,
     t: rows[0]?.t,
     digits: 0,
   });
@@ -568,12 +617,16 @@ async function loadStormReports() {
 async function loadRiverGauge() {
   if (PLACE.river) {
     const rec = await riverGauge({ station: PLACE.river });
+    const series = sampleSeries((rec.samples ?? []).map((row) => row.stageFt), 24);
+    const flood = rec.floodStageFt ?? rec.actionStageFt;
     return tile({
       value: rec.stageFt,
       unit: 'ft',
       label: `${rec.name ?? PLACE.river} · ${rec.category}`,
       citation: citeOf(rec),
-      series: nums([rec.stageFt, rec.actionStageFt, rec.floodStageFt]),
+      series: series.length ? series : [rec.stageFt],
+      nowIndex: series.length ? series.length - 1 : 0,
+      meter: flood ? (rec.stageFt / flood) * 100 : undefined,
       t: rec.t,
       digits: 1,
     });
@@ -587,6 +640,7 @@ async function loadRiverGauge() {
     label: `${top.name} · ${top.category}`,
     citation: citeOf(top),
     series: nums(rows.map((row) => row.stageM)).slice(0, 18),
+    nowIndex: 0,
     t: top.t,
     digits: 2,
   });
@@ -600,7 +654,6 @@ async function loadRiverGauges() {
     unit: rows.length === 1 ? 'gauge' : 'gauges',
     label: top ? `${top.name} · ${top.stageM.toFixed(2)} m` : `No NWPS gauges in ${PLACE.name}`,
     citation: citeOf(top) || 'NOAA National Water Prediction Service',
-    series: nums(rows.map((row) => row.stageM)).slice(0, 18),
     t: top?.t,
     digits: 0,
   });
@@ -614,7 +667,6 @@ async function loadWaterGauges() {
     unit: rows.length === 1 ? 'site' : 'sites',
     label: flow[0] ? `Flow ${flow[0].value.toFixed(1)} ${flow[0].unit}` : 'USGS continuous',
     citation: citeOf(rows) || 'U.S. Geological Survey',
-    series: nums(flow.map((row) => row.value)).slice(0, 18),
     t: rows[0]?.t,
     digits: 0,
   });
@@ -624,12 +676,16 @@ async function loadBikes() {
   if (!PLACE.bikes) return unavailable(`No bike-share feed in ${PLACE.name}`);
   const rows = await gbfsStations({ ...PLACE.bikes, bounds: PLACE.bounds });
   const bikes = rows.reduce((n, row) => n + row.bikes, 0);
+  const slots = rows.reduce((n, row) => n + (row.capacity ?? row.bikes + (row.docks ?? 0)), 0);
+  const ranked = [...rows].sort((a, b) => b.bikes - a.bikes);
   return tile({
     value: bikes,
     unit: 'bikes',
     label: `${rows.length} docks · ${rows.reduce((n, row) => n + row.ebikes, 0)} e-bikes`,
     citation: citeOf(rows) || 'GBFS',
-    series: nums(rows.map((row) => row.bikes)).slice(0, 18),
+    series: sampleSeries(ranked.map((row) => row.bikes), 18),
+    nowIndex: -1,
+    meter: slots ? (bikes / slots) * 100 : undefined,
     t: rows[0]?.t,
     digits: 0,
   });

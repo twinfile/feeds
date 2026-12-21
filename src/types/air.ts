@@ -1,5 +1,12 @@
 import type { Point, RecordMeta } from './record.js';
 
+export interface AirHour {
+  t: number;
+  aqi?: number;
+  pm25?: number;
+  uv?: number;
+}
+
 export interface AirQuality extends RecordMeta {
   at: Point;
   aqi?: number;
@@ -12,6 +19,7 @@ export interface AirQuality extends RecordMeta {
   uv?: number;
   uvClearSky?: number;
   uvMaxToday?: number;
+  hourly?: AirHour[];
 }
 
 export interface AirNowArea {

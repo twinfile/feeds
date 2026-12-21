@@ -149,6 +149,7 @@ export const CATALOG_RAW = {
     },
     "gauge": "https://api.water.noaa.gov/nwps/v1/gauges/{station}",
     "gauges": "https://api.water.noaa.gov/nwps/v1/gauges",
+    "stageflowObserved": "https://api.water.noaa.gov/nwps/v1/gauges/{station}/stageflow/observed",
     "gaugePage": "https://water.noaa.gov/gauges/{station}"
   },
   "usgsWater": {

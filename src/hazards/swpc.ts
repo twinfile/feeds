@@ -94,6 +94,7 @@ export async function spaceWeather(query: SpaceWeatherQuery): Promise<SpaceWeath
   const obs = rows.filter((r) => r.kind !== 'predicted' && r.t <= now).at(-1);
   const next = rows.filter((r) => r.t > now - 3 * 36e5 && r.t < now + 36 * 36e5 && r.kind === 'predicted');
   const peak = next.reduce<KpRow | undefined>((m, r) => (!m || r.kp > m.kp ? r : m), next[0] ?? obs);
+  const kpSeries = rows.filter((r) => r.kind !== 'predicted' && r.t <= now && now - r.t <= 48 * 3600e3).map((r) => r.kp);
   const oval = o.status === 'fulfilled' ? auroraAt(o.value, query.at, lonSpan, northSpan) : {};
   const flare = f.status === 'fulfilled' ? first<{ current_class?: string; max_class?: string; max_time?: string; begin_time?: string; end_time?: string }>(f.value) : undefined;
   const wind = w.status === 'fulfilled' ? first<{ proton_speed?: number; WindSpeed?: string }>(w.value) : undefined;
@@ -109,6 +110,7 @@ export async function spaceWeather(query: SpaceWeatherQuery): Promise<SpaceWeath
     kp: obs?.kp,
     kpPeakNext36h: peak?.kp,
     kpPeakAt: peak?.t,
+    kpSeries: kpSeries.length ? kpSeries : undefined,
     probabilityOverhead: oval.overhead,
     probabilityNorth: oval.north,
     solarWindKmS: wind?.proton_speed ?? (wind?.WindSpeed ? +wind.WindSpeed : undefined),
