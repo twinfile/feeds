@@ -27,6 +27,30 @@ export function alertsOfKind(rows, kind) {
   return (rows ?? []).filter((row) => alertKind(row.event) === kind);
 }
 
+/** Live-tile categories for official NWS alerts. */
+export const ALERT_KIND_ROWS = [
+  { id: 'all', name: 'All', tile: 'alerts-active' },
+  { id: 'flood', name: 'Flood', tile: 'alerts-flood' },
+  { id: 'severe', name: 'Severe', tile: 'alerts-severe' },
+  { id: 'winter', name: 'Winter', tile: 'alerts-winter' },
+  { id: 'wind', name: 'Wind', tile: 'alerts-wind' },
+  { id: 'fire', name: 'Fire', tile: 'alerts-fire' },
+  { id: 'marine', name: 'Marine', tile: 'alerts-marine' },
+  { id: 'other', name: 'Other', tile: 'alerts-other' },
+];
+
+export function alertKindTile(kind) {
+  return ALERT_KIND_ROWS.find((row) => row.id === kind)?.tile ?? 'alerts-active';
+}
+
+export function alertKindFromTile(tileId) {
+  return ALERT_KIND_ROWS.find((row) => row.tile === tileId)?.id ?? '';
+}
+
+export function alertKindsFor(place) {
+  return ALERT_KIND_ROWS.filter((row) => row.id !== 'marine' || Boolean(place?.marine));
+}
+
 export function alertsInBucket(rows, bucket, { marine = false } = {}) {
   return (rows ?? []).filter((row) => {
     const sea = isMarineAlert(row.event);

@@ -35,6 +35,7 @@ export const TILE_SCOPE = {
   'alerts-wind': ZONES,
   'alerts-fire': ZONES,
   'alerts-marine': ZONES,
+  'alerts-other': ZONES,
   'storm-reports': BOUNDS,
   earthquakes: { kind: 'radius', km: 400, resolution: 2, label: '400 km radius' },
   fires: BOUNDS,

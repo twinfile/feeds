@@ -7,7 +7,7 @@ import { CAPABILITIES_RAW, CATALOG_RAW, TAGS_RAW } from '../src/catalog-data.ts'
 import { listCapabilities, weatherForecast, weatherNow } from '../src/index.ts';
 import { barRects, sparkPath } from '../docs/spark.mjs';
 import { radarFrame } from '../docs/viz.mjs';
-import { alertKind, alertsOfKind } from '../docs/alerts.mjs';
+import { alertKind, alertKindFromTile, alertKindTile, alertKindsFor, alertsOfKind } from '../docs/alerts.mjs';
 import { CITY_TILES, nextRandomTile, tileVisible, TILES } from '../docs/tiles.mjs';
 import { CITY_IDS, CITIES, tileFrom } from '../docs/reading.mjs';
 import { TILE_SCOPE, regionBbox, tileRegion } from '../docs/region.mjs';
@@ -43,6 +43,10 @@ describe('github page livetile', () => {
     expect(html).toContain('<header>');
     expect(html).toContain('class="content"');
     expect(html).toContain('class="card-foot"');
+    expect(html).toContain('.tile .content,\n  .tile .card-foot { border-top: 1px solid #dde1e8; }');
+    expect(html).toContain('padding: 14px 16px;');
+    expect(html).toContain('--card-h: 428px;');
+    expect(html).toContain('height: var(--card-h);');
     expect(html).not.toContain('class="meter"');
     expect(html).not.toContain('scroll-snap-type: x mandatory');
     expect(html).not.toContain('.h3');
@@ -50,10 +54,18 @@ describe('github page livetile', () => {
     expect(html).toContain('id="city-current"');
     expect(html).toContain('id="city-toggle"');
     expect(html).toContain('id="city-menu"');
+    expect(html).toContain('class="alert-split"');
+    expect(html).toContain('id="alert-current"');
+    expect(html).toContain('id="alert-toggle"');
+    expect(html).toContain('id="alert-menu"');
+    expect(html).toContain('data-alert="flood"');
+    expect(html).toContain('data-alert="marine"');
     expect(html).toContain('border-left: 1px solid #ffffff66');
     for (const id of CITY_IDS) expect(html).toContain(`data-city="${id}"`);
     const app = readFileSync(join(here, '../docs/app.mjs'), 'utf8');
     expect(app).toContain('setCityMenu');
+    expect(app).toContain('setAlertMenu');
+    expect(app).toContain('showAlertKind');
     expect(app).toContain("item.closest('li').hidden = selected");
     expect(app).toContain('@local-hosting/waystone/ui/elements-lite/register');
     expect(app).toContain('radarChart');
@@ -70,6 +82,9 @@ describe('github page livetile', () => {
     expect(viz).toContain("from 'd3'");
     expect(viz).toContain('geoEquirectangular');
     expect(viz).toContain('scaleBand');
+    expect(viz).toContain('pointerenter');
+    expect(viz).toContain('chart-tip');
+    expect(html).toContain('class="chart-tip"');
     expect(app).toContain('showCityMap');
     expect(app).toContain('setBounds');
     expect(app).toContain('whenStyleReady');
@@ -79,6 +94,7 @@ describe('github page livetile', () => {
     const tiles = readFileSync(join(here, '../docs/tiles.mjs'), 'utf8');
     expect(tiles).toContain("id: 'alerts-flood'");
     expect(tiles).toContain("id: 'alerts-marine'");
+    expect(tiles).toContain("id: 'alerts-other'");
     expect(tiles).toContain('CITY_TILES');
   });
 
@@ -111,6 +127,11 @@ describe('github page livetile', () => {
     expect(alertKind('High Wind Warning')).toBe('wind');
     expect(alertKind('Red Flag Warning')).toBe('fire');
     expect(alertKind('High Surf Advisory')).toBe('marine');
+    expect(alertKind('Heat Advisory')).toBe('other');
+    expect(alertKindTile('flood')).toBe('alerts-flood');
+    expect(alertKindFromTile('alerts-wind')).toBe('wind');
+    expect(alertKindsFor({ marine: false }).map((row) => row.id)).not.toContain('marine');
+    expect(alertKindsFor({ marine: true }).map((row) => row.id)).toContain('marine');
     const rows = [
       { event: 'High Wind Warning' },
       { event: 'Wind Advisory' },

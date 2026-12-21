@@ -37,6 +37,52 @@ function seriesDomain(nums) {
   return [min - pad, max + pad];
 }
 
+function formatBarValue(value) {
+  if (Number.isInteger(value)) return String(value);
+  return Math.abs(value) >= 10 ? value.toFixed(1) : value.toFixed(2);
+}
+
+function chartTip(svg) {
+  return svg.parentElement?.querySelector('.chart-tip') ?? null;
+}
+
+function hideChartTip(svg) {
+  const tip = chartTip(svg);
+  if (!tip) return;
+  tip.hidden = true;
+  tip.textContent = '';
+}
+
+function placeChartTip(svg, event) {
+  const tip = chartTip(svg);
+  const host = svg.parentElement;
+  if (!tip || !host) return;
+  const [x, y] = d3.pointer(event, host);
+  const left = Math.max(28, Math.min(host.clientWidth - 28, x));
+  tip.style.left = `${left}px`;
+  tip.style.top = `${Math.max(18, y)}px`;
+}
+
+function bindBarHover(svg, bars, unit) {
+  const tip = chartTip(svg);
+  hideChartTip(svg);
+  bars
+    .style('cursor', 'pointer')
+    .on('pointerenter', function onEnter(event, value) {
+      bars.classed('is-hover', false);
+      d3.select(this).classed('is-hover', true);
+      if (!tip) return;
+      tip.hidden = false;
+      tip.textContent = unit ? `${formatBarValue(value)} ${unit}` : formatBarValue(value);
+      placeChartTip(svg, event);
+    })
+    .on('pointermove', (event) => placeChartTip(svg, event))
+    .on('pointerleave', () => {
+      bars.classed('is-hover', false);
+      hideChartTip(svg);
+    });
+}
+
 /** Fit an EPSG:4326 radar raster onto a D3 equirectangular map. */
 export function radarFrame(bounds, width = 320, height = 210, pad = RADAR_PAD) {
   const projection = d3.geoEquirectangular().fitExtent(
@@ -95,19 +141,20 @@ function paintEchoNote(svg, imageUrl) {
 }
 
 /** D3 barplot for a numeric live series. */
-export function barChart(svg, values, nowIndex) {
+export function barChart(svg, values, nowIndex, unit = '') {
   const nums = seriesNums(values);
   const width = 220;
   const height = 56;
   const root = d3.select(svg);
   root.selectAll('*').remove();
+  hideChartTip(svg);
   root.attr('viewBox', `0 0 ${width} ${height}`).attr('preserveAspectRatio', 'none');
   if (!nums.length) return;
   const x = d3.scaleBand().domain(nums.map((_, i) => i)).range([2, width - 2]).padding(0.18);
   const y = d3.scaleLinear().domain(seriesDomain(nums)).range([height - 2, 2]);
   const live = Number.isInteger(nowIndex) ? nowIndex : nums.length - 1;
   const baseline = y(Math.max(0, y.domain()[0]));
-  root.append('g')
+  const bars = root.append('g')
     .selectAll('rect')
     .data(nums)
     .join('rect')
@@ -120,6 +167,7 @@ export function barChart(svg, values, nowIndex) {
       return Math.max(2, baseline - y(v));
     })
     .attr('rx', 2);
+  bindBarHover(svg, bars, unit);
 }
 
 /** D3 geographic map of the NEXRAD composite over the city bounds. */
@@ -131,8 +179,7 @@ export function radarChart(svg, { image, bounds, width = 320, height = 210 } = {
   const path = d3.geoPath(frame.projection);
   root
     .attr('viewBox', `0 0 ${width} ${height}`)
-    .attr('width', width)
-    .attr('height', height)
+    .attr('preserveAspectRatio', 'xMidYMid meet')
     .attr('role', 'img')
     .attr('aria-label', 'NEXRAD reflectivity map');
   root.append('rect')
