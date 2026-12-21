@@ -10,7 +10,7 @@ import { radarFrame } from '../docs/viz.mjs';
 import { alertKind, alertKindFromTile, alertKindTile, alertKindsFor, alertsOfKind } from '../docs/alerts.mjs';
 import { CITY_TILES, cardHasData, nextRandomTile, tileVisible, TILES } from '../docs/tiles.mjs';
 import { CITY_IDS, CITIES, clockAxis, clockTips, tileFrom } from '../docs/reading.mjs';
-import { TILE_SCOPE, flowArrow, regionBbox, tileRegion } from '../docs/region.mjs';
+import { TILE_SCOPE, flowArrow, regionBbox, resolveTileRegion, tileRegion } from '../docs/region.mjs';
 import { mockIo } from './mock.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -115,7 +115,7 @@ describe('github page livetile', () => {
     expect(app).toContain('showCityMap');
     expect(app).toContain('setBounds');
     expect(app).toContain('whenStyleReady');
-    expect(app).toContain('tileRegion');
+    expect(app).toContain('resolveTileRegion');
     expect(app).toContain('showFlowOnMap');
     expect(app).toContain('feed-current');
     expect(app).toContain('revealSource');
@@ -229,21 +229,60 @@ describe('github page livetile', () => {
     expect(weather.resolution).toBe(9);
     expect(weather.primary).toMatch(/^[0-9a-f]+$/);
     expect(quakes.resolution).toBe(2);
+    expect(quakes.cells.length).toBeGreaterThan(1);
     expect(quakes.primary).not.toBe(weather.primary);
+    expect(tileRegion('radiation', CITIES.boston).cells.length).toBeGreaterThan(1);
     expect(radar.cells.length).toBeGreaterThan(1);
     expect(radar.kind).toBe('bounds');
+    expect(tileRegion('climate-normals', CITIES.boston).kind).toBe('areas');
     expect(holidays.kind).toBe('country');
+    expect(holidays.cells.length).toBeGreaterThan(1);
     expect(holidays.caption).toContain('US');
     const box = regionBbox(radar);
     expect(box[0]).toBeLessThan(box[2]);
     expect(box[1]).toBeLessThan(box[3]);
+    const quakeBox = regionBbox(quakes);
+    expect(quakeBox[2] - quakeBox[0]).toBeGreaterThan(4);
     expect(tileRegion('weather-now', CITIES.boston).primary).not.toBe(weather.primary);
+    expect(tileRegion('weather-now', CITIES.boston).primary).not.toBe(tileRegion('weather-forecast', CITIES.boston).primary);
     expect(tileRegion('harbor-current', CITIES.boston).primary).not.toBe(tileRegion('weather-now', CITIES.boston).primary);
+    expect(tileRegion('harbor-wind', CITIES.boston).primary).toBe(tileRegion('harbor-current', CITIES.boston).primary);
+    expect(tileRegion('harbor-wind', CITIES.boston).primary).not.toBe(tileRegion('weather-now', CITIES.boston).primary);
+    expect(tileRegion('tide', CITIES.boston).primary).not.toBe(tileRegion('weather-forecast', CITIES.boston).primary);
+    expect(tileRegion('harbor-wind', CITIES.inglewood).primary).toBe(tileRegion('tide', CITIES.inglewood).primary);
+    expect(tileRegion('harbor-wind', CITIES.inglewood).primary).not.toBe(tileRegion('weather-now', CITIES.inglewood).primary);
+    expect(tileRegion('river-gauge', CITIES.chattanooga).primary).not.toBe(tileRegion('weather-forecast', CITIES.chattanooga).primary);
     const arrow = flowArrow(CITIES.boston.currentAt, 104, 0.4);
     expect(arrow.features).toHaveLength(3);
     expect(arrow.features[0]?.geometry.coordinates[0]).toEqual([CITIES.boston.currentAt.lon, CITIES.boston.currentAt.lat]);
     const tip = arrow.features[0]?.geometry.coordinates[1];
     expect(tip?.[0]).toBeGreaterThan(CITIES.boston.currentAt.lon);
+  });
+
+  it('covers alert tiles with the fetched NWS zone polygons', async () => {
+    const fetchImpl = async (url: string) => ({
+      ok: true,
+      json: async () => ({
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[
+            [-71.08, 42.34],
+            [-71.04, 42.34],
+            [-71.04, 42.37],
+            [-71.08, 42.37],
+            [-71.08, 42.34],
+          ]],
+        },
+        id: url,
+      }),
+    });
+    const fallback = await resolveTileRegion('alerts-wind', CITIES.chattanooga, (async () => ({ ok: false, status: 500 })) as unknown as typeof fetch);
+    expect(fallback.cells.length).toBeGreaterThan(1);
+    const marine = await resolveTileRegion('alerts-marine', CITIES.boston, fetchImpl as unknown as typeof fetch);
+    const wind = await resolveTileRegion('alerts-wind', CITIES.boston, fetchImpl as unknown as typeof fetch);
+    expect(marine.kind).toBe('zones');
+    expect(marine.cells.length).toBeGreaterThan(0);
+    expect(wind.cells.length).toBeGreaterThan(0);
   });
 
   it('declares a live tile for every capability on the public page', () => {
