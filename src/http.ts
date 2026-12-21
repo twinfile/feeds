@@ -1,6 +1,39 @@
 import { FeedError } from './error.js';
 import type { FeedIo } from './types/record.js';
 
+export function httpStatus(err: unknown): number | undefined {
+  if (!(err instanceof FeedError)) return undefined;
+  const match = /^HTTP (\d+) /.exec(err.message);
+  return match ? Number(match[1]) : undefined;
+}
+
+export async function sleep(ms: number): Promise<void> {
+  await new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+export async function withRetry<T>(
+  run: () => Promise<T>,
+  options: {
+    attempts: number;
+    retryable: (status: number | undefined) => boolean;
+    delayMs: (attempt: number) => number;
+  },
+): Promise<T> {
+  let last: unknown;
+  for (let attempt = 1; attempt <= options.attempts; attempt += 1) {
+    try {
+      return await run();
+    } catch (err) {
+      last = err;
+      if (!options.retryable(httpStatus(err)) || attempt === options.attempts) throw err;
+      await sleep(options.delayMs(attempt));
+    }
+  }
+  throw last;
+}
+
 export const DEFAULT_UA = '@twinfile/feeds (https://github.com/twinfile/feeds)';
 
 export function nowOf(io: FeedIo = {}): number {

@@ -700,6 +700,15 @@ census:
     attribution: U.S. Census Bureau
     url: https://www.census.gov/
   geocodeBatch: https://geocoding.geo.census.gov/geocoder/locations/addressbatch
+  acs5: https://api.census.gov/data/{year}/acs/acs5
+  pep: https://api.census.gov/data/{vintage}/pep/components
+  geocoder: https://geocoding.geo.census.gov/geocoder/geographies/coordinates
+  zipCentroids: https://gist.githubusercontent.com/erichurst/7882666/raw/5bdc46db47d9515269ab12ed6fb2850377fd869e/US%2520Zip%2520Codes%2520from%25202013%2520Government%2520Data
+  tigerZcta: https://www2.census.gov/geo/tiger/TIGER{year}/ZCTA520/tl_{year}_us_zcta520.zip
+  tigerCounty: https://www2.census.gov/geo/tiger/TIGER{year}/COUNTY/tl_{year}_us_county.zip
+  tigerState: https://www2.census.gov/geo/tiger/TIGER{year}/STATE/tl_{year}_us_state.zip
+  tigerPlace: https://www2.census.gov/geo/tiger/TIGER{year}/PLACE/tl_{year}_{fp}_place.zip
+  tigerTract: https://www2.census.gov/geo/tiger/TIGER{year}/TRACT/tl_{year}_{fp}_tract.zip
 
 cambridgeOpen:
   citation:
@@ -1199,4 +1208,101 @@ meteoalarm:
     attribution: EUMETNET MeteoAlarm
     url: https://www.meteoalarm.org/
   warnings: https://feeds.meteoalarm.org/api/v1/warnings/feeds-{country}
+  geometry:
+    - https://raw.githubusercontent.com/KDE/foss-public-alert-server/master/foss_public_alert_server/alertHandler/data
+    - https://cdn.jsdelivr.net/gh/KDE/foss-public-alert-server@master/foss_public_alert_server/alertHandler/data
+
+sourceCoop:
+  citation:
+    provider: sourceCoop
+    license: dataset terms on Source Cooperative
+    attribution: Source Cooperative
+    url: https://source.coop/
+  list: https://data.source.coop/{account}/
+  object: https://data.source.coop/{account}/{key}
+
+glofas:
+  citation:
+    provider: glofas
+    license: Copernicus EMS
+    attribution: Copernicus EMS GloFAS
+    url: https://www.globalfloods.eu/
+  wfs: https://ows.globalfloods.eu/glofas-ows/ows.py
+
+hurrevac:
+  citation:
+    provider: hurrevac
+    license: HURREVAC advisory archive
+    attribution: HURREVAC
+    url: https://www.hurrevac.com/
+  account: troyschmidt
+
+nceiStormEvents:
+  citation:
+    provider: nceiStormEvents
+    license: public domain (US Government work)
+    attribution: NOAA NCEI Storm Events
+    url: https://www.ncei.noaa.gov/access/storm-events-database
+  account: earthgenome
+
+thesportsdb:
+  citation:
+    provider: thesportsdb
+    license: TheSportsDB terms
+    attribution: TheSportsDB
+    url: https://www.thesportsdb.com/
+  api: https://www.thesportsdb.com/api/v1/json/{apiKey}/{path}
+
+musicbrainz:
+  citation:
+    provider: musicbrainz
+    license: CC0 (MusicBrainz core data)
+    attribution: MusicBrainz
+    url: https://musicbrainz.org/
+  ws: https://musicbrainz.org/ws/2/{path}
+
+safecastAir:
+  citation:
+    provider: safecastAir
+    license: CC BY-NC
+    attribution: Safecast
+    url: https://safecast.org/
+  bucket: safecastdata-us-west-2
+  prefix: ingest/prd/s3raw/
+  list: https://{bucket}.s3.us-west-2.amazonaws.com/
+  object: https://{bucket}.s3.us-west-2.amazonaws.com/{key}
+
+mobilityDatabase:
+  citation:
+    provider: mobilityDatabase
+    license: Mobility Database terms
+    attribution: MobilityData
+    url: https://mobilitydatabase.org/
+  feedsCsv: https://files.mobilitydatabase.org/feeds_v2.csv
+
+lodes:
+  citation:
+    provider: lodes
+    license: public domain (US Government work)
+    attribution: U.S. Census Bureau LEHD LODES
+    url: https://lehd.ces.census.gov/
+  wac: https://lehd.ces.census.gov/data/lodes/LODES8/{state}/wac/{state}_wac_S000_JT00_{year}.csv.gz
+
+irs:
+  citation:
+    provider: irs
+    license: public domain (US Government work)
+    attribution: IRS Statistics of Income
+    url: https://www.irs.gov/statistics/soi-tax-stats-migration-data
+  countyInflow: https://www.irs.gov/pub/irs-soi/countyinflow{vintage}.csv
+  countyOutflow: https://www.irs.gov/pub/irs-soi/countyoutflow{vintage}.csv
+
+cdcSvi:
+  citation:
+    provider: cdcSvi
+    license: public domain (US Government work)
+    attribution: CDC/ATSDR Social Vulnerability Index
+    url: https://www.atsdr.cdc.gov/placeandhealth/svi/
+  csv: https://zenodo.org/records/14848086/files/SVI_2022_US.csv?download=1
+  csvApi: https://zenodo.org/api/records/14848086/files/SVI_2022_US.csv/content
 

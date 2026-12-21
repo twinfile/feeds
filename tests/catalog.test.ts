@@ -19,6 +19,11 @@ describe('source catalog', () => {
     expect(nas.startsWith('https://')).toBe(true);
     expect(rss.startsWith('https://')).toBe(true);
     expect(summary).toContain('{title}');
+    expect(SOURCES.glofas.wfs).toContain('globalfloods');
+    expect(SOURCES.sourceCoop.object).toContain('{account}');
+    expect(SOURCES.mobilityDatabase.feedsCsv).toContain('mobilitydatabase');
+    expect(SOURCES.census.acs5).toContain('{year}');
+    expect(SOURCES.lodes.wac).toContain('{state}');
   });
 
   it('keeps source URLs out of library code', () => {

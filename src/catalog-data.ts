@@ -789,7 +789,16 @@ export const CATALOG_RAW = {
       "attribution": "U.S. Census Bureau",
       "url": "https://www.census.gov/"
     },
-    "geocodeBatch": "https://geocoding.geo.census.gov/geocoder/locations/addressbatch"
+    "geocodeBatch": "https://geocoding.geo.census.gov/geocoder/locations/addressbatch",
+    "acs5": "https://api.census.gov/data/{year}/acs/acs5",
+    "pep": "https://api.census.gov/data/{vintage}/pep/components",
+    "geocoder": "https://geocoding.geo.census.gov/geocoder/geographies/coordinates",
+    "zipCentroids": "https://gist.githubusercontent.com/erichurst/7882666/raw/5bdc46db47d9515269ab12ed6fb2850377fd869e/US%2520Zip%2520Codes%2520from%25202013%2520Government%2520Data",
+    "tigerZcta": "https://www2.census.gov/geo/tiger/TIGER{year}/ZCTA520/tl_{year}_us_zcta520.zip",
+    "tigerCounty": "https://www2.census.gov/geo/tiger/TIGER{year}/COUNTY/tl_{year}_us_county.zip",
+    "tigerState": "https://www2.census.gov/geo/tiger/TIGER{year}/STATE/tl_{year}_us_state.zip",
+    "tigerPlace": "https://www2.census.gov/geo/tiger/TIGER{year}/PLACE/tl_{year}_{fp}_place.zip",
+    "tigerTract": "https://www2.census.gov/geo/tiger/TIGER{year}/TRACT/tl_{year}_{fp}_tract.zip"
   },
   "cambridgeOpen": {
     "citation": {
@@ -1349,7 +1358,116 @@ export const CATALOG_RAW = {
       "attribution": "EUMETNET MeteoAlarm",
       "url": "https://www.meteoalarm.org/"
     },
-    "warnings": "https://feeds.meteoalarm.org/api/v1/warnings/feeds-{country}"
+    "warnings": "https://feeds.meteoalarm.org/api/v1/warnings/feeds-{country}",
+    "geometry": [
+      "https://raw.githubusercontent.com/KDE/foss-public-alert-server/master/foss_public_alert_server/alertHandler/data",
+      "https://cdn.jsdelivr.net/gh/KDE/foss-public-alert-server@master/foss_public_alert_server/alertHandler/data"
+    ]
+  },
+  "sourceCoop": {
+    "citation": {
+      "provider": "sourceCoop",
+      "license": "dataset terms on Source Cooperative",
+      "attribution": "Source Cooperative",
+      "url": "https://source.coop/"
+    },
+    "list": "https://data.source.coop/{account}/",
+    "object": "https://data.source.coop/{account}/{key}"
+  },
+  "glofas": {
+    "citation": {
+      "provider": "glofas",
+      "license": "Copernicus EMS",
+      "attribution": "Copernicus EMS GloFAS",
+      "url": "https://www.globalfloods.eu/"
+    },
+    "wfs": "https://ows.globalfloods.eu/glofas-ows/ows.py"
+  },
+  "hurrevac": {
+    "citation": {
+      "provider": "hurrevac",
+      "license": "HURREVAC advisory archive",
+      "attribution": "HURREVAC",
+      "url": "https://www.hurrevac.com/"
+    },
+    "account": "troyschmidt"
+  },
+  "nceiStormEvents": {
+    "citation": {
+      "provider": "nceiStormEvents",
+      "license": "public domain (US Government work)",
+      "attribution": "NOAA NCEI Storm Events",
+      "url": "https://www.ncei.noaa.gov/access/storm-events-database"
+    },
+    "account": "earthgenome"
+  },
+  "thesportsdb": {
+    "citation": {
+      "provider": "thesportsdb",
+      "license": "TheSportsDB terms",
+      "attribution": "TheSportsDB",
+      "url": "https://www.thesportsdb.com/"
+    },
+    "api": "https://www.thesportsdb.com/api/v1/json/{apiKey}/{path}"
+  },
+  "musicbrainz": {
+    "citation": {
+      "provider": "musicbrainz",
+      "license": "CC0 (MusicBrainz core data)",
+      "attribution": "MusicBrainz",
+      "url": "https://musicbrainz.org/"
+    },
+    "ws": "https://musicbrainz.org/ws/2/{path}"
+  },
+  "safecastAir": {
+    "citation": {
+      "provider": "safecastAir",
+      "license": "CC BY-NC",
+      "attribution": "Safecast",
+      "url": "https://safecast.org/"
+    },
+    "bucket": "safecastdata-us-west-2",
+    "prefix": "ingest/prd/s3raw/",
+    "list": "https://{bucket}.s3.us-west-2.amazonaws.com/",
+    "object": "https://{bucket}.s3.us-west-2.amazonaws.com/{key}"
+  },
+  "mobilityDatabase": {
+    "citation": {
+      "provider": "mobilityDatabase",
+      "license": "Mobility Database terms",
+      "attribution": "MobilityData",
+      "url": "https://mobilitydatabase.org/"
+    },
+    "feedsCsv": "https://files.mobilitydatabase.org/feeds_v2.csv"
+  },
+  "lodes": {
+    "citation": {
+      "provider": "lodes",
+      "license": "public domain (US Government work)",
+      "attribution": "U.S. Census Bureau LEHD LODES",
+      "url": "https://lehd.ces.census.gov/"
+    },
+    "wac": "https://lehd.ces.census.gov/data/lodes/LODES8/{state}/wac/{state}_wac_S000_JT00_{year}.csv.gz"
+  },
+  "irs": {
+    "citation": {
+      "provider": "irs",
+      "license": "public domain (US Government work)",
+      "attribution": "IRS Statistics of Income",
+      "url": "https://www.irs.gov/statistics/soi-tax-stats-migration-data"
+    },
+    "countyInflow": "https://www.irs.gov/pub/irs-soi/countyinflow{vintage}.csv",
+    "countyOutflow": "https://www.irs.gov/pub/irs-soi/countyoutflow{vintage}.csv"
+  },
+  "cdcSvi": {
+    "citation": {
+      "provider": "cdcSvi",
+      "license": "public domain (US Government work)",
+      "attribution": "CDC/ATSDR Social Vulnerability Index",
+      "url": "https://www.atsdr.cdc.gov/placeandhealth/svi/"
+    },
+    "csv": "https://zenodo.org/records/14848086/files/SVI_2022_US.csv?download=1",
+    "csvApi": "https://zenodo.org/api/records/14848086/files/SVI_2022_US.csv/content"
   }
 } as const;
 export const TAGS_RAW = {
@@ -2959,6 +3077,322 @@ export const CAPABILITIES_RAW = [
       "outFields",
       "resultRecordCount",
       "resultOffset"
+    ]
+  },
+  {
+    "id": "glofas-alerts",
+    "kind": "primitive",
+    "fn": "fetchGlofasAlerts",
+    "name": "Raw GloFAS WFS flood alerts",
+    "tags": [
+      "hazards",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "estimated"
+    ],
+    "providers": [
+      "glofas"
+    ],
+    "returns": "object",
+    "query": []
+  },
+  {
+    "id": "hurrevac-advisories",
+    "kind": "primitive",
+    "fn": "fetchHurrevacStormAdvisories",
+    "name": "Raw HURREVAC storm advisory JSON",
+    "tags": [
+      "hazards",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed",
+      "historical"
+    ],
+    "providers": [
+      "hurrevac",
+      "sourceCoop"
+    ],
+    "returns": "object",
+    "query": [
+      "stormId"
+    ]
+  },
+  {
+    "id": "storm-events-csv",
+    "kind": "primitive",
+    "fn": "fetchStormEventsCsv",
+    "name": "NOAA storm-events CSV for one year",
+    "tags": [
+      "hazards",
+      "past",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "nceiStormEvents",
+      "sourceCoop"
+    ],
+    "returns": "string",
+    "query": [
+      "year"
+    ]
+  },
+  {
+    "id": "sportsdb-json",
+    "kind": "primitive",
+    "fn": "fetchTheSportsDbJson",
+    "name": "Raw TheSportsDB JSON",
+    "tags": [
+      "calendar",
+      "past",
+      "present",
+      "future",
+      "world"
+    ],
+    "basis": [
+      "scheduled"
+    ],
+    "providers": [
+      "thesportsdb"
+    ],
+    "returns": "object",
+    "query": [
+      "pathname",
+      "apiKey"
+    ]
+  },
+  {
+    "id": "musicbrainz-events",
+    "kind": "primitive",
+    "fn": "fetchMusicBrainzEvents",
+    "name": "MusicBrainz concert and festival search page",
+    "tags": [
+      "calendar",
+      "past",
+      "present",
+      "country"
+    ],
+    "basis": [
+      "scheduled"
+    ],
+    "providers": [
+      "musicbrainz"
+    ],
+    "returns": "object",
+    "query": [
+      "year",
+      "country",
+      "limit",
+      "offset"
+    ]
+  },
+  {
+    "id": "safecast-air-day",
+    "kind": "primitive",
+    "fn": "listSafecastAirDayKeys",
+    "name": "Safecast Air ingest object keys for one day",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "safecastAir"
+    ],
+    "returns": "string[]",
+    "query": [
+      "dayIso",
+      "bucket",
+      "prefix"
+    ]
+  },
+  {
+    "id": "gtfs-zip",
+    "kind": "primitive",
+    "fn": "fetchGtfsZip",
+    "name": "GTFS static zip bytes",
+    "tags": [
+      "transit",
+      "present"
+    ],
+    "basis": [
+      "scheduled"
+    ],
+    "providers": [
+      "gtfs"
+    ],
+    "returns": "Buffer",
+    "query": [
+      "url",
+      "agency",
+      "slug"
+    ]
+  },
+  {
+    "id": "mobility-database-csv",
+    "kind": "primitive",
+    "fn": "fetchMobilityDatabaseCsv",
+    "name": "Mobility Database feeds CSV",
+    "tags": [
+      "transit",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "mobilityDatabase"
+    ],
+    "returns": "string",
+    "query": []
+  },
+  {
+    "id": "meteoalarm-geometry",
+    "kind": "primitive",
+    "fn": "fetchMeteoAlarmAreaGeometry",
+    "name": "MeteoAlarm area GeoJSON",
+    "tags": [
+      "alerts",
+      "present",
+      "areas"
+    ],
+    "basis": [
+      "estimated"
+    ],
+    "providers": [
+      "meteoalarm"
+    ],
+    "returns": "string",
+    "query": [
+      "kind",
+      "code"
+    ]
+  },
+  {
+    "id": "census-acs",
+    "kind": "primitive",
+    "fn": "fetchCensusAcs",
+    "name": "Census ACS 5-year table",
+    "tags": [
+      "civic",
+      "past",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "census"
+    ],
+    "returns": "object",
+    "query": [
+      "get",
+      "for",
+      "in",
+      "apiKey",
+      "year"
+    ]
+  },
+  {
+    "id": "census-pep",
+    "kind": "primitive",
+    "fn": "fetchCensusPep",
+    "name": "Census PEP components table",
+    "tags": [
+      "civic",
+      "past",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "census"
+    ],
+    "returns": "object",
+    "query": [
+      "get",
+      "for",
+      "in",
+      "apiKey",
+      "vintage"
+    ]
+  },
+  {
+    "id": "census-geocode",
+    "kind": "primitive",
+    "fn": "fetchCensusGeocode",
+    "name": "Census tract geocoder for a coordinate",
+    "tags": [
+      "civic",
+      "present",
+      "point"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "census"
+    ],
+    "returns": "object",
+    "query": [
+      "lng",
+      "lat"
+    ]
+  },
+  {
+    "id": "lodes-wac",
+    "kind": "primitive",
+    "fn": "fetchLodesWac",
+    "name": "LODES workplace area characteristic gzip",
+    "tags": [
+      "civic",
+      "past",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "lodes"
+    ],
+    "returns": "Buffer",
+    "query": [
+      "stateAbbr",
+      "year"
+    ]
+  },
+  {
+    "id": "irs-csv",
+    "kind": "primitive",
+    "fn": "fetchIrsCsv",
+    "name": "IRS SOI county migration CSV",
+    "tags": [
+      "civic",
+      "past",
+      "country"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "irs"
+    ],
+    "returns": "string",
+    "query": [
+      "url"
     ]
   }
 ] as const;
