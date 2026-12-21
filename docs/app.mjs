@@ -2,7 +2,8 @@ import '@local-hosting/waystone/ui/elements-lite/register';
 import '@local-hosting/waystone/ui/theme.css';
 import { barRects } from './spark.mjs';
 import { CITY_IDS, CITIES, PLACE, setCity } from './reading.mjs';
-import { loadTile, resetCityAlerts, TILES, tileVisible } from './tiles.mjs';
+import { loadTile, resetCityAlerts, TILES, tileVisible, CITY_TILES } from './tiles.mjs';
+import { regionBbox, regionFeatureCollection, regionSvg, tileRegion } from './region.mjs';
 
 const board = document.getElementById('board');
 const tabs = document.getElementById('cities');
@@ -11,6 +12,8 @@ const live = new Map();
 let cityId = 'chattanooga';
 let gen = 0;
 let timer = 0;
+let focusId = '';
+let focusFrame = 0;
 
 function formatValue(data) {
   if (typeof data.value === 'number' && Number.isFinite(data.value)) {
@@ -51,6 +54,12 @@ function mount(spec) {
     <div class="value">—</div>
     <svg class="spark" viewBox="0 0 220 56" preserveAspectRatio="none" role="img" aria-label="${spec.name} bars"></svg>
     <img class="radar" alt="" hidden>
+    <div class="h3" hidden>
+      <p class="h3-kicker">H3 region</p>
+      <svg class="h3-hex" viewBox="0 0 120 104" role="img" aria-label="H3 region"></svg>
+      <p class="h3-id"></p>
+      <p class="h3-scope"></p>
+    </div>
     <div class="meta"><span class="label">${spec.id}</span><span class="cite">waiting</span></div>
     <div class="meter" aria-hidden="true"><span></span></div>
   `;
@@ -143,15 +152,119 @@ function paintTabs() {
   }
 }
 
+function visibleTiles() {
+  return [...board.querySelectorAll('.tile')].filter((article) => !article.hidden);
+}
+
 function paintTiles() {
+  const order = CITY_TILES[cityId] ?? CITY_TILES.chattanooga;
   for (const spec of TILES) {
     const article = document.getElementById(spec.id);
     if (article) article.hidden = !tileVisible(spec);
   }
+  for (const id of order) {
+    const article = document.getElementById(id);
+    if (article) board.append(article);
+  }
 }
 
-function cityBbox(place) {
-  return [place.bounds.west, place.bounds.south, place.bounds.east, place.bounds.north];
+function snapTile(article) {
+  if (!article) return;
+  const boardRect = board.getBoundingClientRect();
+  const rect = article.getBoundingClientRect();
+  board.scrollLeft += rect.left - (boardRect.left + 24);
+}
+
+function paintRegion(article, region) {
+  const box = article.querySelector('.h3');
+  box.hidden = false;
+  article.querySelector('.h3-id').textContent = region.cells.length > 1
+    ? `${region.primary} +${region.cells.length - 1}`
+    : region.primary;
+  article.querySelector('.h3-scope').textContent = region.caption;
+  article.querySelector('.h3-hex').innerHTML = regionSvg(region);
+}
+
+async function showRegionOnMap(region) {
+  if (!cityMap || !region) return;
+  const started = Date.now();
+  while (!cityMap.getMap?.() && Date.now() - started < 8000) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  if (typeof cityMap.whenStyleReady === 'function') await cityMap.whenStyleReady();
+  const map = cityMap.getMap?.();
+  if (!map) return;
+  const data = regionFeatureCollection(region);
+  const source = map.getSource?.('feed-h3');
+  if (source?.setData) source.setData(data);
+  else if (typeof map.addSource === 'function') {
+    if (map.getLayer?.('feed-h3-fill')) map.removeLayer('feed-h3-fill');
+    if (map.getLayer?.('feed-h3-line')) map.removeLayer('feed-h3-line');
+    if (map.getSource?.('feed-h3')) map.removeSource('feed-h3');
+    map.addSource('feed-h3', { type: 'geojson', data });
+    map.addLayer({
+      id: 'feed-h3-fill',
+      type: 'fill',
+      source: 'feed-h3',
+      paint: { 'fill-color': '#3b82f6', 'fill-opacity': 0.18 },
+    });
+    map.addLayer({
+      id: 'feed-h3-line',
+      type: 'line',
+      source: 'feed-h3',
+      paint: { 'line-color': '#1d4ed8', 'line-width': 2 },
+    });
+  }
+  const bbox = regionBbox(region);
+  if (typeof cityMap.setBounds === 'function' && bbox.every(Number.isFinite)) {
+    const maxZoom = region.resolution >= 8 ? 15 : 12;
+    await cityMap.setBounds(bbox, {
+      padding: { top: 72, right: 56, bottom: 360, left: 56 },
+      duration: 280,
+      maxZoom,
+    });
+  }
+}
+
+function nearestTile() {
+  const tiles = visibleTiles();
+  if (!tiles.length) return null;
+  const boardRect = board.getBoundingClientRect();
+  const focusX = boardRect.left + 24;
+  let best = tiles[0];
+  let bestDist = Infinity;
+  for (const tile of tiles) {
+    const dist = Math.abs(tile.getBoundingClientRect().left - focusX);
+    if (dist < bestDist) {
+      best = tile;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
+function focusTile(article) {
+  if (!article) return;
+  for (const tile of visibleTiles()) {
+    const on = tile === article;
+    tile.classList.toggle('is-focus', on);
+    tile.querySelector('.h3').hidden = !on;
+  }
+  if (article.id === focusId) return;
+  focusId = article.id;
+  const region = tileRegion(article.id, PLACE);
+  paintRegion(article, region);
+  void showRegionOnMap(region);
+}
+
+function updateCarouselFocus() {
+  focusFrame = 0;
+  focusTile(nearestTile());
+}
+
+function queueCarouselFocus() {
+  if (focusFrame) return;
+  focusFrame = requestAnimationFrame(updateCarouselFocus);
 }
 
 async function showCityMap(place) {
@@ -165,12 +278,6 @@ async function showCityMap(place) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
   if (typeof cityMap.whenStyleReady === 'function') await cityMap.whenStyleReady();
-  if (typeof cityMap.setBounds === 'function') {
-    await cityMap.setBounds(cityBbox(place), { padding: 56, duration: 0, maxZoom: 12 });
-    return;
-  }
-  cityMap.setCenter?.(place.at.lat, place.at.lon);
-  cityMap.setZoom?.(zoom);
 }
 
 async function tick(snapshot, token) {
@@ -194,6 +301,8 @@ async function showCity(id, all) {
   resetCityAlerts();
   paintTabs();
   paintTiles();
+  focusId = '';
+  snapTile(visibleTiles()[0]);
   void showCityMap(PLACE);
   resetBoard();
   const token = ++gen;
@@ -203,6 +312,8 @@ async function showCity(id, all) {
     if (row && !row.error) render(document.getElementById(spec.id), row);
   }
   if (location.hash.slice(1) !== cityId) history.replaceState(null, '', `#${cityId}`);
+  snapTile(visibleTiles()[0]);
+  queueCarouselFocus();
   await tick(snapshot, token);
 }
 
@@ -215,6 +326,19 @@ tabs.addEventListener('click', (event) => {
   if (!button) return;
   void showCity(button.dataset.city, snapshot);
 });
+board.addEventListener('scroll', queueCarouselFocus, { passive: true });
+board.addEventListener('wheel', (event) => {
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  board.scrollLeft += event.deltaY;
+  event.preventDefault();
+}, { passive: false });
+board.addEventListener('click', (event) => {
+  const article = event.target.closest('.tile');
+  if (!article || article.hidden) return;
+  snapTile(article);
+  queueCarouselFocus();
+});
+window.addEventListener('resize', queueCarouselFocus);
 await showCity(start, snapshot);
 timer = setInterval(() => tick(snapshotFor(snapshot, cityId), gen), 30_000);
 void timer;

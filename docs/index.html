@@ -18,22 +18,12 @@
     --pill: #1c1f27;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: var(--bg); color: #f4f6fa; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: #f4f6fa; }
   body {
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    padding: 28px 16px 48px;
+    padding: 0;
+    overflow: hidden;
   }
-  main { width: min(1120px, 100%); margin: 0 auto; }
-  .kicker {
-    margin: 0 0 6px;
-    font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: #8b909a;
-  }
-  h1 { margin: 0 0 8px; font: 650 28px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  .lede { margin: 0 0 18px; color: #9aa0ab; max-width: 62ch; }
-  .lede a { color: var(--blue); }
   #map-wrap {
     position: fixed;
     inset: 0;
@@ -45,14 +35,21 @@
     width: 100%;
     height: 100%;
   }
-  main { position: relative; z-index: 1; pointer-events: none; }
-  #cities, #board, .lede a, .tile { pointer-events: auto; }
-  .kicker, h1, .lede { color: #f4f6fa; text-shadow: 0 1px 2px #07080c, 0 8px 18px #07080ccc; }
-  .kicker { color: #d5d8e0; }
+  main { position: relative; z-index: 1; pointer-events: none; width: 100%; max-width: none; padding: 20px 16px 0; }
+  #tile-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #cities, #board, .tile { pointer-events: auto; }
   #cities {
     display: flex;
     gap: 8px;
-    margin: 0 0 20px;
+    width: min(1120px, calc(100% - 32px));
+    margin: 0 auto 20px;
     flex-wrap: wrap;
   }
   #cities button {
@@ -69,16 +66,29 @@
     background: var(--blue);
     color: #fff;
   }
-  #board { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  #board {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    padding: 12px max(24px, calc(100% - 380px)) 20px 24px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
   .tile[hidden] { display: none; }
   .tile {
     display: grid;
+    flex: 0 0 min(228px, 68vw);
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "kind pill"
       "name value"
       "spark spark"
       "radar radar"
+      "h3 h3"
       "meta meta"
       "meter meter";
     gap: 8px 12px;
@@ -88,6 +98,18 @@
     color: var(--ink);
     border-radius: 22px;
     box-shadow: 0 10px 28px #0006;
+    scroll-snap-align: start;
+    transform: scale(0.82);
+    transform-origin: center bottom;
+    opacity: 0.78;
+    transition: transform .22s ease, opacity .22s ease, flex-basis .22s ease, box-shadow .22s ease;
+  }
+  .tile.is-focus {
+    flex-basis: min(380px, 86vw);
+    transform: scale(1);
+    opacity: 1;
+    z-index: 2;
+    box-shadow: 0 18px 40px #0008;
   }
   .kind {
     grid-area: kind;
@@ -156,8 +178,47 @@
     background: var(--blue);
     border-radius: inherit;
   }
+  .h3 {
+    grid-area: h3;
+    display: none;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .tile.is-focus .h3 { display: grid; }
+  .h3-kicker {
+    margin: 0;
+    font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .h3-id {
+    margin: 0;
+    grid-column: 1;
+    font: 650 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink);
+    word-break: break-all;
+  }
+  .h3-scope {
+    margin: 0;
+    grid-column: 1;
+    font: 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--muted);
+  }
+  .h3-hex {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    width: 92px;
+    height: 80px;
+    align-self: center;
+  }
   .err, .tile.err .cite { color: #c2410c; }
-  @media (prefers-reduced-motion: reduce) { .pill.pulse i { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pill.pulse i { animation: none; }
+    .tile { transition: none; }
+  }
 </style>
   <link rel="stylesheet" href="./app.css">
 </head>
@@ -166,9 +227,6 @@
   <ws-map id="city-map" provider="open-maps" lat="35.0456" lng="-85.3097" zoom="11" hide-controls></ws-map>
 </div>
 <main>
-  <p class="kicker">Livetiles</p>
-  <h1>@twinfile/feeds</h1>
-  <p class="lede">One live tile for each capability, drawn in the browser from the same library. Switch the demo city to reload every sensor. <a href="https://github.com/twinfile/feeds">Source</a></p>
   <div id="cities" role="tablist" aria-label="Demo city">
     <button type="button" role="tab" data-city="chattanooga" aria-selected="true">Chattanooga</button>
     <button type="button" role="tab" data-city="boston" aria-selected="false">Boston</button>
@@ -177,8 +235,10 @@
     <button type="button" role="tab" data-city="dubai" aria-selected="false">Dubai</button>
     <button type="button" role="tab" data-city="montreal" aria-selected="false">Montreal</button>
   </div>
-  <div id="board" role="tabpanel" aria-live="polite"></div>
 </main>
+<footer id="tile-footer">
+  <div id="board" role="tabpanel" aria-live="polite" aria-label="Live tiles"></div>
+</footer>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

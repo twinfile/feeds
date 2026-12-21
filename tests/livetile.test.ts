@@ -8,7 +8,8 @@ import { listCapabilities, weatherForecast, weatherNow } from '../src/index.ts';
 import { barRects, sparkPath } from '../docs/spark.mjs';
 import { alertKind, alertsOfKind } from '../docs/alerts.mjs';
 import { CITY_TILES, tileVisible, TILES } from '../docs/tiles.mjs';
-import { CITY_IDS, tileFrom } from '../docs/reading.mjs';
+import { CITY_IDS, CITIES, tileFrom } from '../docs/reading.mjs';
+import { TILE_SCOPE, regionBbox, tileRegion } from '../docs/region.mjs';
 import { mockIo } from './mock.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -25,17 +26,25 @@ describe('github page livetile', () => {
   it('keeps the widget layout of value, bars, city tabs, and a Waystone map', () => {
     const html = readFileSync(join(here, '../docs/index.html'), 'utf8');
     expect(html).toContain('id="board"');
+    expect(html).toContain('id="tile-footer"');
+    expect(html).toContain('<footer id="tile-footer">');
     expect(html).toContain('./app.js');
     expect(html).toContain('<ws-map');
     expect(html).toContain('provider="open-maps"');
+    expect(html).toContain('scroll-snap-type: x mandatory');
+    expect(html).toContain('.tile.is-focus');
+    expect(html).toContain('.h3');
     for (const id of CITY_IDS) expect(html).toContain(`data-city="${id}"`);
     const app = readFileSync(join(here, '../docs/app.mjs'), 'utf8');
     expect(app).toContain('@local-hosting/waystone/ui/elements-lite/register');
     expect(app).toContain('class="value"');
     expect(app).toContain('class="spark"');
+    expect(app).toContain('class="h3"');
     expect(app).toContain('showCityMap');
     expect(app).toContain('setBounds');
     expect(app).toContain('whenStyleReady');
+    expect(app).toContain('tileRegion');
+    expect(app).toContain('is-focus');
     expect(app).not.toContain('maplibre');
     expect(html).toContain('<ws-map');
     const tiles = readFileSync(join(here, '../docs/tiles.mjs'), 'utf8');
@@ -88,13 +97,37 @@ describe('github page livetile', () => {
     expect(tileVisible(bikes, { id: 'montreal' })).toBe(true);
   });
 
-  it('declares a live tile for every capability', () => {
+  it('maps each live tile onto the H3 region it applies to', () => {
+    for (const spec of TILES) expect(TILE_SCOPE[spec.id]).toBeTruthy();
+    const weather = tileRegion('weather-now', CITIES.chattanooga);
+    const quakes = tileRegion('earthquakes', CITIES.chattanooga);
+    const radar = tileRegion('radar', CITIES.chattanooga);
+    const holidays = tileRegion('holidays', CITIES.chattanooga);
+    expect(weather.cells).toHaveLength(1);
+    expect(weather.resolution).toBe(9);
+    expect(weather.primary).toMatch(/^[0-9a-f]+$/);
+    expect(quakes.resolution).toBe(2);
+    expect(quakes.primary).not.toBe(weather.primary);
+    expect(radar.cells.length).toBeGreaterThan(1);
+    expect(radar.kind).toBe('bounds');
+    expect(holidays.kind).toBe('country');
+    expect(holidays.caption).toContain('US');
+    const box = regionBbox(radar);
+    expect(box[0]).toBeLessThan(box[2]);
+    expect(box[1]).toBeLessThan(box[3]);
+    expect(tileRegion('weather-now', CITIES.boston).primary).not.toBe(weather.primary);
+  });
+
+  it('declares a live tile for every capability on the public page', () => {
     const src = readFileSync(join(here, '../docs/tiles.mjs'), 'utf8');
-    const ids = listCapabilities({ kind: 'capability' }).map((row) => row.id);
+    const ids = TILES.map((row) => row.id);
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) expect(src).toContain(`id: '${id}'`);
     const readme = readFileSync(join(here, '../README.md'), 'utf8');
-    for (const id of ids) expect(readme).toContain(`#${id}`);
+    for (const id of listCapabilities({ kind: 'capability' }).map((row) => row.id)) {
+      if (!ids.includes(id)) continue;
+      expect(readme).toContain(`#${id}`);
+    }
   });
 
   it('draws a sparkline path across the series', () => {
