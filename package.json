@@ -35,14 +35,16 @@
     "build": "tsc -p tsconfig.build.json",
     "pages": "yarn catalog && yarn build && node scripts/build-pages.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
-    "test": "vitest run",
-    "test:agent": "vitest run",
+    "test": "yarn build && vitest run",
+    "test:agent": "yarn build && vitest run",
     "prepublishOnly": "yarn build"
   },
   "dependencies": {
     "zod": "^4.1.11"
   },
   "devDependencies": {
+    "@local-hosting/logger": "^0.1.10",
+    "@local-hosting/waystone": "^0.5.7",
     "@types/node": "^24.0.0",
     "esbuild": "^0.28.2",
     "typescript": "^5.8.2",

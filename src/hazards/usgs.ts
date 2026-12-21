@@ -77,7 +77,7 @@ export function usgsFdsnUrl(query: UsgsFdsnQuery): string {
     starttime: query.start,
     orderby: 'time',
     limit: String(query.limit ?? 20_000),
-    offset: String(query.offset ?? 0),
+    offset: String(Math.max(1, query.offset ?? 1)),
   });
   if (query.end) params.set('endtime', query.end);
   if (query.minMagnitude !== undefined) params.set('minmagnitude', String(query.minMagnitude));

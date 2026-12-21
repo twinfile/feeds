@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { earthquakes, fires, parseFirmsCsv, parseQuakes, spaceWeather } from '../src/index.ts';
+import { earthquakes, fires, parseFirmsCsv, parseQuakes, spaceWeather, usgsFdsnUrl } from '../src/index.ts';
 import { mockIo, NOW } from './mock.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,6 +15,11 @@ describe('earthquakes', () => {
   it('parses USGS geojson', () => {
     const rows = parseQuakes(fixture('usgs-near.json'), NOW);
     expect(rows[0]).toMatchObject({ mag: 2.6, lat: 35.12, lon: -85.2, depthKm: 8.1, citation: { provider: 'usgs' } });
+  });
+
+  it('starts FDSN paging at offset 1', () => {
+    expect(usgsFdsnUrl({ start: '2026-12-06', at, radiusKm: 400, limit: 100 })).toContain('offset=1');
+    expect(usgsFdsnUrl({ start: '2026-12-06', offset: 0 })).toContain('offset=1');
   });
 
   it('keeps nearby quakes and distant significant ones', async () => {

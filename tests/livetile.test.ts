@@ -4,9 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { CAPABILITIES_RAW, CATALOG_RAW, TAGS_RAW } from '../src/catalog-data.ts';
-import { weatherForecast, weatherNow } from '../src/index.ts';
-import { sparkPath } from '../docs/spark.mjs';
-import { tileFrom } from '../docs/reading.mjs';
+import { listCapabilities, weatherForecast, weatherNow } from '../src/index.ts';
+import { barRects, sparkPath } from '../docs/spark.mjs';
+import { alertKind, alertsOfKind } from '../docs/alerts.mjs';
+import { CITY_TILES, tileVisible, TILES } from '../docs/tiles.mjs';
+import { CITY_IDS, CITIES, tileFrom } from '../docs/reading.mjs';
+import { TILE_SCOPE, regionBbox, tileRegion } from '../docs/region.mjs';
 import { mockIo } from './mock.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -20,12 +23,111 @@ describe('github page livetile', () => {
     expect(CAPABILITIES_RAW).toEqual(parse(readFileSync(join(here, '../data/capabilities.yml'), 'utf8')));
   });
 
-  it('keeps the widget layout of icon, value, and sparkline', () => {
+  it('keeps the widget layout of value, bars, city tabs, and a Waystone map', () => {
     const html = readFileSync(join(here, '../docs/index.html'), 'utf8');
-    expect(html).toContain('class="icon"');
-    expect(html).toContain('class="value"');
-    expect(html).toContain('id="spark"');
+    expect(html).toContain('id="board"');
+    expect(html).toContain('id="tile-footer"');
+    expect(html).toContain('<footer id="tile-footer">');
     expect(html).toContain('./app.js');
+    expect(html).toContain('<ws-map');
+    expect(html).toContain('provider="open-maps"');
+    expect(html).toContain('scroll-snap-type: x mandatory');
+    expect(html).toContain('.tile.is-focus');
+    expect(html).toContain('.h3');
+    for (const id of CITY_IDS) expect(html).toContain(`data-city="${id}"`);
+    const app = readFileSync(join(here, '../docs/app.mjs'), 'utf8');
+    expect(app).toContain('@local-hosting/waystone/ui/elements-lite/register');
+    expect(app).toContain('class="value"');
+    expect(app).toContain('class="spark"');
+    expect(app).toContain('class="h3"');
+    expect(app).toContain('showCityMap');
+    expect(app).toContain('setBounds');
+    expect(app).toContain('whenStyleReady');
+    expect(app).toContain('tileRegion');
+    expect(app).toContain('is-focus');
+    expect(app).not.toContain('maplibre');
+    expect(html).toContain('<ws-map');
+    const tiles = readFileSync(join(here, '../docs/tiles.mjs'), 'utf8');
+    expect(tiles).toContain("id: 'alerts-flood'");
+    expect(tiles).toContain("id: 'alerts-marine'");
+    expect(tiles).toContain('CITY_TILES');
+  });
+
+  it('shows twelve city-specific cards on each demo tab', () => {
+    for (const id of CITY_IDS as (keyof typeof CITY_TILES)[]) {
+      expect(CITY_TILES[id]).toHaveLength(12);
+      expect(new Set(CITY_TILES[id]).size).toBe(12);
+      for (const tileId of CITY_TILES[id]) {
+        expect(TILES.some((spec) => spec.id === tileId)).toBe(true);
+      }
+    }
+    expect(CITY_TILES.chattanooga).not.toEqual(CITY_TILES.boston);
+    expect(CITY_TILES.boston).not.toEqual(CITY_TILES.inglewood);
+    expect(CITY_TILES.tokyo).not.toEqual(CITY_TILES.dubai);
+    expect(CITY_TILES.dubai).not.toEqual(CITY_TILES.montreal);
+    expect(CITY_TILES.chattanooga).toContain('earthquakes');
+    expect(CITY_TILES.chattanooga).toContain('alerts-flood');
+    expect(CITY_TILES.chattanooga).not.toContain('alerts-marine');
+    expect(CITY_TILES.boston).toContain('harbor-current');
+    expect(CITY_TILES.inglewood).toContain('alerts-fire');
+    expect(CITY_TILES.inglewood).not.toContain('harbor-current');
+    expect(CITY_TILES.tokyo).toContain('holidays');
+    expect(CITY_TILES.dubai).not.toContain('holidays');
+    expect(CITY_TILES.dubai).not.toContain('radar');
+    expect(CITY_TILES.montreal).toContain('forecast-low');
+    expect(CITY_TILES.montreal).not.toContain('alerts-winter');
+    expect(alertKind('Flash Flood Warning')).toBe('flood');
+    expect(alertKind('Tornado Watch')).toBe('severe');
+    expect(alertKind('Winter Storm Warning')).toBe('winter');
+    expect(alertKind('High Wind Warning')).toBe('wind');
+    expect(alertKind('Red Flag Warning')).toBe('fire');
+    expect(alertKind('High Surf Advisory')).toBe('marine');
+    const rows = [
+      { event: 'High Wind Warning' },
+      { event: 'Wind Advisory' },
+      { event: 'High Surf Advisory' },
+    ];
+    expect(alertsOfKind(rows, 'wind').map((row) => row.event)).toEqual(['High Wind Warning', 'Wind Advisory']);
+    expect(alertsOfKind(rows, 'marine').map((row) => row.event)).toEqual(['High Surf Advisory']);
+    const tide = TILES.find((spec) => spec.id === 'tide');
+    expect(tileVisible(tide, { id: 'chattanooga' })).toBe(false);
+    expect(tileVisible(tide, { id: 'boston' })).toBe(true);
+    expect(tileVisible(tide, { id: 'tokyo' })).toBe(false);
+    const bikes = TILES.find((spec) => spec.id === 'bike-stations');
+    expect(tileVisible(bikes, { id: 'montreal' })).toBe(true);
+  });
+
+  it('maps each live tile onto the H3 region it applies to', () => {
+    for (const spec of TILES) expect(TILE_SCOPE[spec.id]).toBeTruthy();
+    const weather = tileRegion('weather-now', CITIES.chattanooga);
+    const quakes = tileRegion('earthquakes', CITIES.chattanooga);
+    const radar = tileRegion('radar', CITIES.chattanooga);
+    const holidays = tileRegion('holidays', CITIES.chattanooga);
+    expect(weather.cells).toHaveLength(1);
+    expect(weather.resolution).toBe(9);
+    expect(weather.primary).toMatch(/^[0-9a-f]+$/);
+    expect(quakes.resolution).toBe(2);
+    expect(quakes.primary).not.toBe(weather.primary);
+    expect(radar.cells.length).toBeGreaterThan(1);
+    expect(radar.kind).toBe('bounds');
+    expect(holidays.kind).toBe('country');
+    expect(holidays.caption).toContain('US');
+    const box = regionBbox(radar);
+    expect(box[0]).toBeLessThan(box[2]);
+    expect(box[1]).toBeLessThan(box[3]);
+    expect(tileRegion('weather-now', CITIES.boston).primary).not.toBe(weather.primary);
+  });
+
+  it('declares a live tile for every capability on the public page', () => {
+    const src = readFileSync(join(here, '../docs/tiles.mjs'), 'utf8');
+    const ids = TILES.map((row) => row.id);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(src).toContain(`id: '${id}'`);
+    const readme = readFileSync(join(here, '../README.md'), 'utf8');
+    for (const id of listCapabilities({ kind: 'capability' }).map((row) => row.id)) {
+      if (!ids.includes(id)) continue;
+      expect(readme).toContain(`#${id}`);
+    }
   });
 
   it('draws a sparkline path across the series', () => {
@@ -35,6 +137,10 @@ describe('github page livetile', () => {
     expect(spark.last).toHaveLength(2);
     expect(spark.min).toBe(6);
     expect(spark.max).toBe(9);
+    const bars = barRects([6, 8, 7, 9], 220, 56, 2);
+    expect(bars).toHaveLength(4);
+    expect(bars.at(-1)?.now).toBe(true);
+    expect(bars[0]?.h).toBeGreaterThan(0);
   });
 
   it('places the KCHA station reading on the tile with an hourly series', async () => {

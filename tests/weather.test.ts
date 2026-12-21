@@ -54,6 +54,20 @@ describe('weatherNow', () => {
     expect(rec.t).toBeLessThanOrEqual(NOW);
   });
 
+  it('still reads METAR in Node when a station is set', async () => {
+    const rec = await weatherNow({
+      at,
+      tz: 'America/New_York',
+      station: 'KCHA',
+      ...mockIo({
+        'stations/KCHA/observations/latest': fixture('nws-kcha.json'),
+        'metar?ids=KCHA': fixture('metar-kcha.json'),
+        'api.open-meteo.com': fixture('open-meteo-current.json'),
+      }),
+    });
+    expect(rec.citations.map((c) => c.provider)).toEqual(expect.arrayContaining(['awc']));
+  });
+
   it('falls back to Open-Meteo when no station is given', async () => {
     const rec = await weatherNow({
       at,

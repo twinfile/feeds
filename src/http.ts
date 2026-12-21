@@ -7,7 +7,19 @@ export function nowOf(io: FeedIo = {}): number {
   return io.now?.() ?? Date.now();
 }
 
-async function getBytesRaw(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<Buffer> {
+/** True in a document context. Node and snapshot builds stay false. */
+export function isBrowserRuntime(): boolean {
+  return typeof (globalThis as { document?: unknown }).document !== 'undefined';
+}
+
+function requestHeaders(io: FeedIo, headers: Record<string, string>): Record<string, string> {
+  const base: Record<string, string> = isBrowserRuntime()
+    ? {}
+    : { 'user-agent': io.userAgent ?? DEFAULT_UA };
+  return { ...base, ...io.headers, ...headers };
+}
+
+async function getBytesRaw(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<Uint8Array> {
   const fetchFn = io.fetch ?? fetch;
   const timeoutMs = io.timeoutMs ?? 20_000;
   const ctrl = new AbortController();
@@ -15,12 +27,12 @@ async function getBytesRaw(url: string, io: FeedIo = {}, headers: Record<string,
   try {
     const res = await fetchFn(url, {
       signal: ctrl.signal,
-      headers: { 'user-agent': io.userAgent ?? DEFAULT_UA, ...io.headers, ...headers },
+      headers: requestHeaders(io, headers),
     });
     if (!res.ok) throw new FeedError(`HTTP ${res.status} for ${url}`, 'http');
-    const body = Buffer.from(await res.arrayBuffer());
+    const body = new Uint8Array(await res.arrayBuffer());
     const max = io.maxBytes ?? 30_000_000;
-    if (body.length > max) throw new FeedError(`response over ${max} bytes for ${url}`, 'http');
+    if (body.byteLength > max) throw new FeedError(`response over ${max} bytes for ${url}`, 'http');
     return body;
   } catch (err) {
     if (err instanceof FeedError) throw err;
@@ -30,12 +42,12 @@ async function getBytesRaw(url: string, io: FeedIo = {}, headers: Record<string,
   }
 }
 
-export async function getBytes(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<Buffer> {
+export async function getBytes(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<Uint8Array> {
   return getBytesRaw(url, io, headers);
 }
 
 export async function getText(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<string> {
-  return (await getBytesRaw(url, io, headers)).toString('utf8');
+  return new TextDecoder().decode(await getBytesRaw(url, io, headers));
 }
 
 export async function getJson(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<unknown> {
@@ -56,6 +68,6 @@ export async function fetchText(url: string, io: FeedIo = {}, headers: Record<st
   return getText(url, io, headers);
 }
 
-export async function fetchBytes(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<Buffer> {
+export async function fetchBytes(url: string, io: FeedIo = {}, headers: Record<string, string> = {}): Promise<Uint8Array> {
   return getBytes(url, io, headers);
 }
