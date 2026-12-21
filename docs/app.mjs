@@ -1,9 +1,10 @@
 import '@local-hosting/waystone/ui/elements-lite/register';
 import '@local-hosting/waystone/ui/theme.css';
-import { barRects, seriesMeter } from './spark.mjs';
+import { seriesMeter } from './spark.mjs';
+import { barChart, radarChart } from './viz.mjs';
 import { CITY_IDS, CITIES, PLACE, setCity } from './reading.mjs';
 import { loadTile, resetCityAlerts, TILES, tileVisible, CITY_TILES } from './tiles.mjs';
-import { regionBbox, regionFeatureCollection, regionSvg, tileRegion } from './region.mjs';
+import { regionBbox, regionFeatureCollection, tileRegion } from './region.mjs';
 
 const board = document.getElementById('board');
 const tabs = document.getElementById('cities');
@@ -22,12 +23,6 @@ function formatValue(data) {
   }
   if (typeof data.value === 'string' && data.value) return data.value;
   return '—';
-}
-
-function barMarkup(series, nowIndex) {
-  return barRects(series ?? [], 220, 56, 2, nowIndex).map((bar) => (
-    `<rect class="bar${bar.now ? ' now' : ''}" x="${bar.x.toFixed(1)}" y="${bar.y.toFixed(1)}" width="${bar.w.toFixed(1)}" height="${bar.h.toFixed(1)}" rx="2"></rect>`
-  )).join('');
 }
 
 function meterWidth(data) {
@@ -51,13 +46,7 @@ function mount(spec) {
     <h2>${spec.name}</h2>
     <div class="value">—</div>
     <svg class="spark" viewBox="0 0 220 56" preserveAspectRatio="none" role="img" aria-label="${spec.name} bars"></svg>
-    <img class="radar" alt="" hidden>
-    <div class="h3" hidden>
-      <p class="h3-kicker">H3 region</p>
-      <svg class="h3-hex" viewBox="0 0 120 104" role="img" aria-label="H3 region"></svg>
-      <p class="h3-id"></p>
-      <p class="h3-scope"></p>
-    </div>
+    <svg class="radar" hidden></svg>
     <div class="meta"><span class="label">${spec.id}</span><span class="cite">waiting</span></div>
     <div class="meter" aria-hidden="true"><span></span></div>
   `;
@@ -71,7 +60,8 @@ function resetBoard() {
     const article = document.getElementById(spec.id);
     article.querySelector('.value').textContent = '—';
     article.querySelector('.spark').innerHTML = '';
-    article.querySelector('.radar').hidden = true;
+    article.querySelector('.radar').innerHTML = '';
+    article.querySelector('.radar').setAttribute('hidden', '');
     article.querySelector('.label').textContent = spec.id;
     article.querySelector('.cite').textContent = 'waiting';
     article.querySelector('.cite').classList.remove('err');
@@ -98,13 +88,16 @@ function render(article, data) {
   article.classList.remove('err');
   meter.style.width = `${meterWidth(data)}%`;
   if (data.image) {
-    radar.hidden = false;
-    radar.src = data.image;
-    radar.alt = data.label || 'Radar';
+    radar.removeAttribute('hidden');
+    radarChart(radar, {
+      image: data.image,
+      bounds: data.bounds ?? PLACE.bounds,
+    });
     spark.innerHTML = '';
   } else {
-    radar.hidden = true;
-    spark.innerHTML = barMarkup(data.series, data.nowIndex);
+    radar.setAttribute('hidden', '');
+    radar.innerHTML = '';
+    barChart(spark, data.series, data.nowIndex);
   }
   const key = `${data.t ?? ''}:${text}`;
   const prev = live.get(article.id);
@@ -175,16 +168,6 @@ function snapTile(article) {
   board.scrollLeft += delta;
 }
 
-function paintRegion(article, region) {
-  const box = article.querySelector('.h3');
-  box.hidden = false;
-  article.querySelector('.h3-id').textContent = region.cells.length > 1
-    ? `${region.primary} +${region.cells.length - 1}`
-    : region.primary;
-  article.querySelector('.h3-scope').textContent = region.caption;
-  article.querySelector('.h3-hex').innerHTML = regionSvg(region);
-}
-
 async function showRegionOnMap(region) {
   if (!cityMap || !region) return;
   const started = Date.now();
@@ -247,15 +230,11 @@ function nearestTile() {
 function focusTile(article) {
   if (!article) return;
   for (const tile of visibleTiles()) {
-    const on = tile === article;
-    tile.classList.toggle('is-focus', on);
-    tile.querySelector('.h3').hidden = !on;
+    tile.classList.toggle('is-focus', tile === article);
   }
   if (article.id === focusId) return;
   focusId = article.id;
-  const region = tileRegion(article.id, PLACE);
-  paintRegion(article, region);
-  void showRegionOnMap(region);
+  void showRegionOnMap(tileRegion(article.id, PLACE));
   requestAnimationFrame(() => snapTile(article));
 }
 

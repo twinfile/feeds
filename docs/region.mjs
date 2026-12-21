@@ -145,32 +145,3 @@ export function regionFeatureCollection(region) {
     }),
   };
 }
-
-export function regionSvg(region, width = 120, height = 104) {
-  const points = region.cells.flatMap((cell) => h3ToBoundary(cell));
-  if (!points.length) return '';
-  const lats = points.map((row) => row[0]);
-  const lons = points.map((row) => row[1]);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  const minLon = Math.min(...lons);
-  const maxLon = Math.max(...lons);
-  const pad = 8;
-  const spanX = Math.max(maxLon - minLon, 1e-6);
-  const spanY = Math.max(maxLat - minLat, 1e-6);
-  const scale = Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY);
-  const ox = (width - spanX * scale) / 2;
-  const oy = (height - spanY * scale) / 2;
-  const project = ([lat, lon]) => [
-    ox + (lon - minLon) * scale,
-    oy + (maxLat - lat) * scale,
-  ];
-  return region.cells.map((cell) => {
-    const d = h3ToBoundary(cell).map((pt, i) => {
-      const [x, y] = project(pt);
-      return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-    }).join(' ') + ' Z';
-    const fill = cell === region.primary ? '#3b82f6' : '#93c5fd';
-    return `<path d="${d}" fill="${fill}" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="1.2"></path>`;
-  }).join('');
-}
