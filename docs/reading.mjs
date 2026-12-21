@@ -43,6 +43,8 @@ export const CITIES = {
     waterTemp: 8454000,
     waterTempName: 'Providence',
     current: 'bh0101',
+    currentName: 'Castle Island',
+    currentAt: { lat: 42.34086227416992, lon: -71.01233673095703 },
     wind: 8444069,
     windName: 'Castle Island',
   },
@@ -144,10 +146,126 @@ export function sampleSeries(values, limit = 24) {
   return out;
 }
 
+export function pairsOf(rows, pick) {
+  return (rows ?? []).flatMap((row) => {
+    const v = pick(row);
+    return typeof v === 'number' && Number.isFinite(v) && typeof row?.t === 'number'
+      ? [{ v, t: row.t }]
+      : [];
+  });
+}
+
+export function samplePairs(pairs, limit = 24) {
+  const rows = (pairs ?? []).filter((row) => typeof row?.v === 'number' && Number.isFinite(row.v) && typeof row?.t === 'number');
+  if (rows.length <= limit) return rows;
+  const out = [];
+  for (let i = 0; i < limit; i++) {
+    out.push(rows[Math.round((i * (rows.length - 1)) / (limit - 1))]);
+  }
+  return out;
+}
+
 export function pastHours(rows, pick, now = Date.now(), hours = 24) {
-  return nums((rows ?? [])
-    .filter((row) => typeof row?.t === 'number' && row.t <= now + 1800e3 && now - row.t <= hours * 3600e3)
-    .map(pick));
+  return pastHourPairs(rows, pick, now, hours).map((row) => row.v);
+}
+
+export function pastHourPairs(rows, pick, now = Date.now(), hours = 24) {
+  return pairsOf(
+    (rows ?? []).filter((row) => typeof row?.t === 'number' && row.t <= now + 1800e3 && now - row.t <= hours * 3600e3),
+    pick,
+  );
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function zonePart(t, tz, type, opts = {}) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, ...opts }).formatToParts(new Date(t));
+  return parts.find((row) => row.type === type)?.value ?? '';
+}
+
+function dayKey(t, tz) {
+  const opts = { year: 'numeric', month: '2-digit', day: '2-digit' };
+  return `${zonePart(t, tz, 'year', opts)}-${zonePart(t, tz, 'month', opts)}-${zonePart(t, tz, 'day', opts)}`;
+}
+
+function dayName(t, tz) {
+  return zonePart(t, tz, 'weekday', { weekday: 'short' });
+}
+
+function localHour(t, tz) {
+  const hour = Number(zonePart(t, tz, 'hour', { hour: 'numeric', hour12: false }));
+  return hour === 24 ? 0 : hour;
+}
+
+function shortHour(t, tz) {
+  const hour = zonePart(t, tz, 'hour', { hour: 'numeric', hour12: true });
+  const dayPeriod = zonePart(t, tz, 'dayPeriod', { hour: 'numeric', hour12: true }).toLowerCase();
+  return `${hour}${dayPeriod.startsWith('p') ? 'p' : 'a'}`;
+}
+
+function dateFromYmd(date) {
+  const [year, month, day] = String(date).split('-').map(Number);
+  return Date.UTC(year, (month || 1) - 1, day || 1, 12);
+}
+
+export function clockTips(times, tz = 'UTC') {
+  const minutes = (times ?? []).some((t, i, all) => i > 0 && Math.abs(t - all[i - 1]) < 50 * 60e3);
+  return (times ?? []).map((t) => {
+    const opts = {
+      timeZone: tz,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      hour12: true,
+    };
+    if (minutes) opts.minute = '2-digit';
+    return new Intl.DateTimeFormat('en-US', opts).format(t).replace(', ', ' · ');
+  });
+}
+
+export function clockAxis(times, tz = 'UTC', nowIndex) {
+  const labels = (times ?? []).map(() => '');
+  if (!labels.length) return labels;
+  const span = times.at(-1) - times[0];
+  const hourly = span >= 8 * 3600e3;
+  let lastDay = '';
+  times.forEach((t, i) => {
+    const day = dayKey(t, tz);
+    const hour = localHour(t, tz);
+    if (i === 0 || day !== lastDay) labels[i] = dayName(t, tz);
+    else if (hourly && hour % 6 === 0) labels[i] = shortHour(t, tz);
+    else if (!hourly && i > 0 && i % 4 === 0) labels[i] = shortHour(t, tz);
+    lastDay = day;
+  });
+  if (nowIndex === 0) labels[0] = 'now';
+  else if (nowIndex === times.length - 1) labels[times.length - 1] = 'now';
+  return labels;
+}
+
+export function dateTips(dates) {
+  return (dates ?? []).map((date) => new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(dateFromYmd(date)));
+}
+
+export function dateAxis(dates, nowIndex) {
+  const labels = (dates ?? []).map(() => '');
+  if (!labels.length) return labels;
+  let lastMonth = '';
+  dates.forEach((date, i) => {
+    const month = date.slice(5, 7);
+    if (dates.length <= 10) labels[i] = dayName(dateFromYmd(date), 'UTC');
+    else if (i === 0 || month !== lastMonth) labels[i] = MONTHS[Number(month) - 1] ?? '';
+    else if (i % 2 === 0) labels[i] = String(Number(date.slice(8, 10)));
+    lastMonth = month;
+  });
+  if (nowIndex === 0) labels[0] = 'now';
+  else if (nowIndex === dates.length - 1) labels[dates.length - 1] = 'now';
+  return labels;
 }
 
 export function nearestIndex(times, now = Date.now()) {
@@ -165,13 +283,15 @@ export function nearestIndex(times, now = Date.now()) {
 
 /** Shape a station reading plus hourly temps into the livetile payload. */
 export function tileFrom(now, forecast) {
-  const series = [];
-  for (const hour of forecast.hourly ?? []) {
-    if (typeof hour.tempC === 'number' && Number.isFinite(hour.tempC)) series.push(hour.tempC);
-  }
+  const hours = (forecast.hourly ?? []).filter((hour) => typeof hour.tempC === 'number' && Number.isFinite(hour.tempC));
+  const series = hours.map((hour) => hour.tempC);
+  const times = hours.map((hour) => hour.t);
   const value = typeof now.tempC === 'number' && Number.isFinite(now.tempC) ? now.tempC : series[0];
   if (typeof value === 'number' && series.length) series[0] = value;
-  else if (typeof value === 'number') series.push(value);
+  else if (typeof value === 'number') {
+    series.push(value);
+    times.push(now.t);
+  }
   return {
     id: now.id,
     station: PLACE.station ?? PLACE.name,
@@ -180,6 +300,7 @@ export function tileFrom(now, forecast) {
     value,
     unit: '°C',
     series,
+    times,
     t: now.t,
     basis: now.basis,
     citation: now.citation?.attribution ?? '',

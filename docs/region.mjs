@@ -85,6 +85,11 @@ function pointCell(place, resolution) {
   return coordinatesToH3(resolution)([place.at.lat, place.at.lon]);
 }
 
+function tilePoint(tileId, place) {
+  if (tileId === 'harbor-current' && place.currentAt) return place.currentAt;
+  return place.at;
+}
+
 /** H3 cells for the region a tile query applies to in this city. */
 export function tileRegion(tileId, place) {
   const scope = TILE_SCOPE[tileId] ?? POINT;
@@ -94,8 +99,56 @@ export function tileRegion(tileId, place) {
     return regionOf(scope, cells, covered.resolution, place);
   }
   const resolution = scope.resolution ?? POINT.resolution;
-  const cells = [pointCell(place, resolution)];
+  const at = tilePoint(tileId, place);
+  const cells = [coordinatesToH3(resolution)([at.lat, at.lon])];
   return regionOf(scope, cells, resolution, place);
+}
+
+const EARTH_M = 6371000;
+
+function offsetPoint(lat, lon, bearingDeg, meters) {
+  const br = (bearingDeg * Math.PI) / 180;
+  const lat1 = (lat * Math.PI) / 180;
+  const lon1 = (lon * Math.PI) / 180;
+  const ang = meters / EARTH_M;
+  const lat2 = Math.asin(
+    Math.sin(lat1) * Math.cos(ang) + Math.cos(lat1) * Math.sin(ang) * Math.cos(br),
+  );
+  const lon2 = lon1 + Math.atan2(
+    Math.sin(br) * Math.sin(ang) * Math.cos(lat1),
+    Math.cos(ang) - Math.sin(lat1) * Math.sin(lat2),
+  );
+  return [(lon2 * 180) / Math.PI, (lat2 * 180) / Math.PI];
+}
+
+/** GeoJSON arrow at a current meter, pointing toward `towardDeg`. */
+export function flowArrow(at, towardDeg, speedMps = 0) {
+  const meters = Math.max(550, Math.min(2400, 650 + Number(speedMps) * 1400));
+  const start = [at.lon, at.lat];
+  const tip = offsetPoint(at.lat, at.lon, towardDeg, meters);
+  const head = meters * 0.28;
+  const left = offsetPoint(tip[1], tip[0], (towardDeg + 150) % 360, head);
+  const right = offsetPoint(tip[1], tip[0], (towardDeg + 210) % 360, head);
+  return {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { kind: 'shaft' },
+        geometry: { type: 'LineString', coordinates: [start, tip] },
+      },
+      {
+        type: 'Feature',
+        properties: { kind: 'head' },
+        geometry: { type: 'LineString', coordinates: [left, tip, right] },
+      },
+      {
+        type: 'Feature',
+        properties: { kind: 'station' },
+        geometry: { type: 'Point', coordinates: start },
+      },
+    ],
+  };
 }
 
 function regionOf(scope, cells, resolution, place) {
