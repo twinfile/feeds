@@ -843,6 +843,7 @@ __metadata:
     "@types/node": "npm:^24.0.0"
     d3: "npm:^7.9.2"
     esbuild: "npm:^0.28.2"
+    lucide: "npm:^1.94.0"
     typescript: "npm:^5.8.2"
     vitest: "npm:^4.1.12"
     yaml: "npm:^2.9.1"
@@ -2022,6 +2023,13 @@ __metadata:
   version: 11.6.4
   resolution: "lru-cache@npm:11.6.4"
   checksum: 10c0/4be226ca6b84e70ad354371e6ffc2f0ac75f987e65771ecf8792ef29d1c374ee2e691e24a79c6f7d4dd2862b5061c80070fb050288197efe94a9aeb2f2ac4b38
+  languageName: node
+  linkType: hard
+
+"lucide@npm:^1.94.0":
+  version: 1.94.0
+  resolution: "lucide@npm:1.94.0"
+  checksum: 10c0/f8feb46294afb476cd143dbef4adc96a70e37b18a0e2a10750a3bf75cfa976e125807930265b3ca1b4e1b293542017eebf2a46857c96b3ae05aaa67d170b4df2
   languageName: node
   linkType: hard
 

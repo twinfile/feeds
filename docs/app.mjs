@@ -1,10 +1,43 @@
 import '@local-hosting/waystone/ui/elements-lite/register';
 import '@local-hosting/waystone/ui/theme.css';
+import {
+  Bike,
+  Calendar,
+  ChevronDown,
+  CloudSun,
+  createElement,
+  Droplet,
+  Orbit,
+  Radiation,
+  TriangleAlert,
+  Wind,
+  Zap,
+} from 'lucide';
 import { barChart, radarChart } from './viz.mjs';
 import { CITY_IDS, CITIES, PLACE, setCity } from './reading.mjs';
 import { ALERT_KIND_ROWS, alertKindFromTile, alertKindTile, alertKindsFor } from './alerts.mjs';
-import { loadTile, nextRandomTile, resetCityAlerts, TILES, tileVisible } from './tiles.mjs';
-import { regionBbox, regionFeatureCollection, tileRegion } from './region.mjs';
+import { cardHasData, loadTile, nextRandomTile, resetCityAlerts, TILES, tileVisible } from './tiles.mjs';
+import { flowArrow, regionBbox, regionFeatureCollection, tileRegion } from './region.mjs';
+
+const DOMAIN_ICON = {
+  weather: CloudSun,
+  air: Wind,
+  radiation: Radiation,
+  alerts: TriangleAlert,
+  hazards: Zap,
+  space: Orbit,
+  water: Droplet,
+  calendar: Calendar,
+  transit: Bike,
+};
+
+function iconSvg(node, size) {
+  return createElement(node, { width: size, height: size, 'aria-hidden': 'true' });
+}
+
+function setKindIcon(kindIcon, domain) {
+  kindIcon.replaceChildren(iconSvg(DOMAIN_ICON[domain] ?? DOMAIN_ICON.weather, 16));
+}
 
 const sheet = document.getElementById('sheet');
 const citySplit = document.querySelector('.city-split');
@@ -22,6 +55,8 @@ let gen = 0;
 let timer = 0;
 let cardId = '';
 let lastKey = '';
+let sourceTimer = 0;
+const pill = sheet.querySelector('.pill');
 
 function formatValue(data) {
   if (typeof data.value === 'number' && Number.isFinite(data.value)) {
@@ -44,7 +79,10 @@ function resetSheet(spec) {
   sheet.id = 'sheet';
   sheet.dataset.tile = spec.id;
   sheet.dataset.domain = spec.domain;
-  sheet.querySelector('.kind').textContent = spec.domain;
+  const kindIcon = sheet.querySelector('.kind-icon');
+  kindIcon.dataset.domain = spec.domain;
+  kindIcon.setAttribute('aria-label', spec.domain);
+  setKindIcon(kindIcon, spec.domain);
   sheet.querySelector('h2').textContent = spec.name;
   sheet.querySelector('.value').textContent = '—';
   sheet.querySelector('.spark').innerHTML = '';
@@ -54,27 +92,46 @@ function resetSheet(spec) {
   const tip = sheet.querySelector('.chart-tip');
   tip.hidden = true;
   tip.textContent = '';
-  sheet.querySelector('.label').textContent = spec.id;
   sheet.querySelector('.cite').textContent = 'waiting';
   sheet.querySelector('.cite').classList.remove('err');
   sheet.classList.remove('err');
+  hideSource();
+  void showFlowOnMap(null);
+}
+
+function hideSource() {
+  sheet.classList.remove('is-source');
+  clearTimeout(sourceTimer);
+  sourceTimer = 0;
+}
+
+function revealSource({ hold = false } = {}) {
+  sheet.classList.add('is-source');
+  clearTimeout(sourceTimer);
+  sourceTimer = hold ? 0 : setTimeout(hideSource, 2800);
+}
+
+function toggleSource() {
+  if (sheet.classList.contains('is-source') && !sheet.classList.contains('err')) {
+    hideSource();
+    return;
+  }
+  revealSource({ hold: sheet.classList.contains('err') });
 }
 
 function render(data) {
   const valueEl = sheet.querySelector('.value');
   const spark = sheet.querySelector('.spark');
   const radar = sheet.querySelector('.radar');
-  const label = sheet.querySelector('.label');
   const cite = sheet.querySelector('.cite');
-  const pill = sheet.querySelector('.pill');
   const text = formatValue(data);
-  const unit = data.unit ? ` <small>${data.unit}</small>` : '';
+  const unit = data.unit && typeof data.value === 'number' ? ` <small>${data.unit}</small>` : '';
   valueEl.innerHTML = `${text}${unit}`;
   valueEl.classList.toggle('text', typeof data.value === 'string');
-  label.textContent = data.label || data.name || '';
   cite.textContent = data.citation || '';
   cite.classList.remove('err');
   sheet.classList.remove('err');
+  hideSource();
   if (data.image) {
     spark.setAttribute('hidden', '');
     spark.innerHTML = '';
@@ -90,7 +147,7 @@ function render(data) {
     radar.setAttribute('hidden', '');
     radar.innerHTML = '';
     spark.removeAttribute('hidden');
-    barChart(spark, data.series, data.nowIndex, data.unit);
+    barChart(spark, data.series, data.nowIndex, data.unit, data.axis, data.tips);
   }
   const key = `${data.t ?? ''}:${text}`;
   if (lastKey && lastKey !== key) {
@@ -99,19 +156,13 @@ function render(data) {
     pill.classList.add('pulse');
   }
   lastKey = key;
+  void showFlowOnMap(flowFrom(data));
 }
 
-function fail(err, fallback) {
-  if (fallback && !fallback.error) {
-    render(fallback);
-    sheet.querySelector('.cite').textContent = `${fallback.citation || ''} · snapshot`.trim();
-    return;
-  }
-  const cite = sheet.querySelector('.cite');
-  const raw = err instanceof Error ? err.message : (fallback?.error ?? 'reading failed');
-  cite.textContent = raw.replace(/^fetch failed for https?:\/\/[^?\s]+(?:\?.*)?$/, 'reading unavailable');
-  cite.classList.add('err');
-  sheet.classList.add('err');
+function flowFrom(data) {
+  if (!Number.isFinite(data?.towardDeg) || data.at?.lat == null || data.at?.lon == null) return null;
+  const speedMps = typeof data.value === 'number' && Number.isFinite(data.value) ? data.value : 0;
+  return { at: data.at, towardDeg: data.towardDeg, speedMps };
 }
 
 async function readSnapshot() {
@@ -228,6 +279,60 @@ async function showRegionOnMap(region) {
   }
 }
 
+async function readyMap() {
+  if (!cityMap) return null;
+  const started = Date.now();
+  while (!cityMap.getMap?.() && Date.now() - started < 8000) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  if (typeof cityMap.whenStyleReady === 'function') await cityMap.whenStyleReady();
+  return cityMap.getMap?.() ?? null;
+}
+
+function clearFlow(map) {
+  for (const id of ['feed-current-head', 'feed-current-line', 'feed-current-dot']) {
+    if (map.getLayer?.(id)) map.removeLayer(id);
+  }
+  if (map.getSource?.('feed-current')) map.removeSource('feed-current');
+}
+
+async function showFlowOnMap(flow) {
+  const map = await readyMap();
+  if (!map) return;
+  if (!flow) {
+    clearFlow(map);
+    return;
+  }
+  const data = flowArrow(flow.at, flow.towardDeg, flow.speedMps);
+  const source = map.getSource?.('feed-current');
+  if (source?.setData) source.setData(data);
+  else if (typeof map.addSource === 'function') {
+    clearFlow(map);
+    map.addSource('feed-current', { type: 'geojson', data });
+    map.addLayer({
+      id: 'feed-current-line',
+      type: 'line',
+      source: 'feed-current',
+      filter: ['==', ['get', 'kind'], 'shaft'],
+      paint: { 'line-color': '#0f766e', 'line-width': 4, 'line-opacity': 0.95 },
+    });
+    map.addLayer({
+      id: 'feed-current-head',
+      type: 'line',
+      source: 'feed-current',
+      filter: ['==', ['get', 'kind'], 'head'],
+      paint: { 'line-color': '#0f766e', 'line-width': 4, 'line-opacity': 0.95 },
+    });
+    map.addLayer({
+      id: 'feed-current-dot',
+      type: 'circle',
+      source: 'feed-current',
+      filter: ['==', ['get', 'kind'], 'station'],
+      paint: { 'circle-radius': 6, 'circle-color': '#0f766e', 'circle-stroke-width': 2, 'circle-stroke-color': '#ffffff' },
+    });
+  }
+}
+
 async function showCityMap(place) {
   if (!cityMap) return;
   const zoom = place.id === 'boston' ? 10 : 11;
@@ -241,29 +346,60 @@ async function showCityMap(place) {
   if (typeof cityMap.whenStyleReady === 'function') await cityMap.whenStyleReady();
 }
 
-async function loadCard(spec, snapshot, token) {
+async function readFilled(id, snapshot) {
+  const spec = specById(id);
   try {
-    const data = await loadTile(spec);
-    if (token !== gen) return;
-    render(data);
-  } catch (err) {
-    if (token !== gen) return;
-    fail(err, snapshot[spec.id]);
+    const live = await loadTile(spec);
+    if (cardHasData(live)) return live;
+  } catch {
+    const row = snapshot[spec.id];
+    if (cardHasData(row)) {
+      return { ...row, citation: `${row.citation || ''} · snapshot`.trim() };
+    }
   }
+  const row = snapshot[spec.id];
+  if (cardHasData(row)) return row;
+  return null;
+}
+
+async function firstFilled(startId, snapshot, token) {
+  const ids = cityCardIds();
+  let id = startId;
+  const seen = new Set();
+  while (id && !seen.has(id) && token === gen) {
+    seen.add(id);
+    const data = await readFilled(id, snapshot);
+    if (data) return data;
+    id = nextRandomTile(ids, id);
+    if (seen.size >= ids.length) break;
+  }
+  return null;
+}
+
+async function loadCard(spec, snapshot, token) {
+  const data = await readFilled(spec.id, snapshot);
+  if (token !== gen) return;
+  if (data) {
+    render(data);
+    return;
+  }
+  const next = await firstFilled(nextRandomTile(cityCardIds(), spec.id), snapshot, token);
+  if (token !== gen || !next) return;
+  await showCard(next.id, snapshot, { emerge: false });
 }
 
 async function showCard(id, snapshot, { emerge = true } = {}) {
-  const spec = specById(id);
+  const token = ++gen;
+  const data = await firstFilled(id, snapshot, token);
+  if (token !== gen || !data) return;
+  const spec = specById(data.id);
   cardId = spec.id;
   lastKey = '';
   paintAlerts();
   resetSheet(spec);
-  const row = snapshot[spec.id];
-  if (row && !row.error) render(row);
+  render(data);
   if (emerge) emergeSheet();
   void showRegionOnMap(tileRegion(spec.id, PLACE));
-  const token = ++gen;
-  await loadCard(spec, snapshot, token);
 }
 
 async function showCity(id, all) {
@@ -290,6 +426,9 @@ async function jumpRandom(all) {
   const nextId = nextRandomTile(cityCardIds(), cardId);
   await showCard(nextId, snapshot);
 }
+
+cityToggle.replaceChildren(iconSvg(ChevronDown, 12));
+alertToggle.replaceChildren(iconSvg(ChevronDown, 12));
 
 const snapshot = await readSnapshot();
 const hash = location.hash.slice(1);
@@ -330,6 +469,9 @@ document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   setCityMenu(false);
   setAlertMenu(false);
+});
+pill.addEventListener('click', () => {
+  toggleSource();
 });
 nextCard.addEventListener('click', () => {
   void jumpRandom(snapshot);
