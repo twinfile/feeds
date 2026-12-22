@@ -4,6 +4,8 @@ Provider-agnostic access to public sensor and civic feeds. Callers ask for a cap
 
 Live tiles for each capability, with Chattanooga, Boston, Inglewood, Tokyo, Dubai, and Montreal demo maps: https://twinfile.github.io/feeds/
 
+GeoParquet snapshots and a STAC catalog: https://twinfile.github.io/feeds/catalog/catalog.json
+
 | Domain | Tiles |
 | --- | --- |
 | weather | [now](https://twinfile.github.io/feeds/#weather-now), [forecast](https://twinfile.github.io/feeds/#weather-forecast), [climate history](https://twinfile.github.io/feeds/#climate-history), [normals](https://twinfile.github.io/feeds/#climate-normals), [radar](https://twinfile.github.io/feeds/#radar) |
@@ -38,3 +40,5 @@ yarn typecheck
 yarn build
 yarn pages
 ```
+
+Catalog snapshot keys stay in `.env` (see `.env.example`). The Pages build reads `USGS_API_KEY` when it is set.

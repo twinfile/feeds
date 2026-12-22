@@ -145,7 +145,18 @@ describe('ingest primitives', () => {
       'feeds-austria': { warnings: [{ id: 'm1' }] },
       FeatureServer: { type: 'FeatureCollection', features: [] },
     });
-    await expect(fetchSafecastMeasurements({ capturedAfter: '2026-12-01', page: 1, limit: 25, ...io })).resolves.toEqual([{ id: 1 }]);
+    const safecastUrls: string[] = [];
+    await expect(fetchSafecastMeasurements({
+      capturedAfter: '2026-12-01',
+      page: 1,
+      limit: 25,
+      ...io,
+      fetch: async (input) => {
+        safecastUrls.push(String(input));
+        return io.fetch!(input);
+      },
+    })).resolves.toEqual([{ id: 1 }]);
+    expect(safecastUrls[0]).toContain('per_page=25');
     await expect(fetchOpenAqLatest({ parameter: 'pm25', ...io })).resolves.toMatchObject({ results: [{ locationId: 9 }] });
     await expect(fetchUsgsVolcanoNotifications(io)).resolves.toEqual([{ notificationId: 'v1' }]);
     await expect(fetchEmscFdsn({ start: '2026-12-01', end: '2026-12-02', ...io })).resolves.toMatchObject({ features: [{ id: 'emsc1' }] });

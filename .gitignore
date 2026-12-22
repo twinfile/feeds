@@ -10,3 +10,7 @@ dist
 .pnp.*
 coverage
 _site
+snapshot-dist
+.env
+.env.*
+!.env.example
