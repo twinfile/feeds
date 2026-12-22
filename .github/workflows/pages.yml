@@ -3,6 +3,8 @@ name: pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +30,9 @@ jobs:
       - run: corepack enable && corepack prepare yarn@4.9.2 --activate
       - run: yarn install
       - run: yarn pages
+        env:
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
+          TF_FEEDS_PAGES_URL: https://twinfile.github.io/feeds
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

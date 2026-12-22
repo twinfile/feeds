@@ -1,6 +1,6 @@
 {
   "name": "@twinfile/feeds",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "description": "Provider-agnostic public data access for sensor and civic feeds",
   "license": "MIT",
   "type": "module",
@@ -34,8 +34,9 @@
   "scripts": {
     "catalog": "node scripts/write-catalog.mjs",
     "build": "tsc -p tsconfig.build.json",
-    "pages": "yarn catalog && yarn build && node scripts/build-pages.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "snapshot": "tsc -p tsconfig.snapshot.json && node snapshot-dist/snapshot/run.js",
+    "pages": "yarn catalog && yarn build && node scripts/build-pages.mjs && yarn snapshot -- --out _site",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.snapshot.json",
     "test": "yarn build && vitest run",
     "test:agent": "yarn build && vitest run",
     "prepublishOnly": "yarn build"
@@ -44,6 +45,7 @@
     "zod": "^4.1.11"
   },
   "devDependencies": {
+    "@duckdb/node-api": "^2.0.1-r.2",
     "@local-hosting/logger": "^0.1.10",
     "@local-hosting/waystone": "^0.5.7",
     "@types/d3": "^7",
