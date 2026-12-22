@@ -10,6 +10,12 @@ describe('source catalog', () => {
     expect(SOURCES.gbfs.systems.bluebikes?.info).toContain('gbfs.lyft.com');
     expect(SOURCES.gbfs.systems.bayWheels?.info).toContain('gbfs/2.3/bay');
     expect(SOURCES.gbfs.systems.santaCruzBcycle?.info).toContain('bcycle_santacruz');
+    expect(SOURCES.gbfs.systems.careemBike?.info).toContain('careem.publicbikesystem.net');
+    expect(SOURCES.gtfs.agencies.delhiBuses?.vehicles).toContain('delhi-buses');
+    expect(SOURCES.tfl.bikePoint).toContain('BikePoint');
+    expect(SOURCES.metoffice.warningsRss).toContain('{region}');
+    expect(SOURCES.eaFlood.latest).toContain('{measure}');
+    expect(SOURCES['open-meteo'].marine).toContain('marine-api.open-meteo.com');
     expect(SOURCES.gtfs.agencies.carta?.zip).toContain('gocarta');
     expect(SOURCES.gtfs.agencies.mst?.vehicles).toContain('gtfs.mst.org');
     expect(SOURCES.gtfs.agencies.scmtd?.vehicles).toContain('rt.scmetro.org');

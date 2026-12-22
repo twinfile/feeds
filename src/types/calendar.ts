@@ -8,4 +8,6 @@ export interface Holiday extends RecordMeta {
   global: boolean;
   counties: string[];
   types: string[];
+  endDate?: string;
+  expected?: boolean;
 }

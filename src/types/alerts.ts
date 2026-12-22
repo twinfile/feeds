@@ -18,6 +18,7 @@ export interface WeatherAlert extends RecordMeta {
   lon?: number;
   polygon?: [number, number][];
   url?: string;
+  geocodes?: string[];
 }
 
 export interface StormReport extends RecordMeta {
