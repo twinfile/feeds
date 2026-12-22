@@ -185,6 +185,11 @@ export const CATALOG_RAW = {
         "info": "https://gbfs.bcycle.com/1/bcycle_lametro/station_information.json",
         "status": "https://gbfs.bcycle.com/1/bcycle_lametro/station_status.json",
         "page": "https://bikeshare.metro.net/"
+      },
+      "bayWheels": {
+        "info": "https://gbfs.lyft.com/gbfs/2.3/bay/en/station_information.json",
+        "status": "https://gbfs.lyft.com/gbfs/2.3/bay/en/station_status.json",
+        "page": "https://www.lyft.com/bikes/bay-wheels"
       }
     }
   },
@@ -242,6 +247,15 @@ export const CATALOG_RAW = {
       },
       "ptown": {
         "zip": "https://data.trilliumtransit.com/gtfs/baystatecruisecompany-ma-us/baystatecruisecompany-ma-us.zip"
+      },
+      "bart": {
+        "tripUpdates": "https://api.bart.gov/gtfsrt/tripupdate.aspx",
+        "zip": "https://www.bart.gov/dev/schedules/google_transit.zip",
+        "page": "https://www.bart.gov/"
+      },
+      "muni": {
+        "zip": "https://muni-gtfs.apps.sfmta.com/data/muni_gtfs-current.zip",
+        "page": "https://www.sfmta.com/"
       }
     }
   },
@@ -405,6 +419,28 @@ export const CATALOG_RAW = {
     "outFields": "recordid,year,recordtype,council,zone,link",
     "orderByFields": "objectid DESC",
     "resultRecordCount": 400
+  },
+  "mtcMobilityHubs": {
+    "citation": {
+      "provider": "mtcMobilityHubs",
+      "license": "MTC planning data, as-is",
+      "attribution": "Metropolitan Transportation Commission",
+      "url": "https://abag.ca.gov/technical-assistance/mobility-hubs-program-overview"
+    },
+    "urlField": "hubs",
+    "hubs": "https://services3.arcgis.com/i2dkYWmb4wHvYPda/arcgis/rest/services/mtc_mobility_hubs_2020_updt/FeatureServer/0/query",
+    "outFields": "OBJECTID,id_x,hub_type,eq_flag,clmt_score,system_typ,hct_stn_nm,raw_name,equity,typology,top_hubs,modhub",
+    "resultRecordCount": 2000
+  },
+  "sf511": {
+    "citation": {
+      "provider": "sf511",
+      "license": "511 SF Bay open data agreement",
+      "attribution": "511.org",
+      "url": "https://511.org/open-data/transit"
+    },
+    "vehicles": "https://api.511.org/transit/vehiclepositions?api_key={apiKey}&agency=RG",
+    "zip": "https://api.511.org/transit/datafeeds?api_key={apiKey}&operator_id=RG"
   },
   "mbta": {
     "citation": {
@@ -1469,6 +1505,15 @@ export const CATALOG_RAW = {
     },
     "feedsCsv": "https://files.mobilitydatabase.org/feeds_v2.csv"
   },
+  "smartHubs": {
+    "citation": {
+      "provider": "smartHubs",
+      "license": "SmartHubs open data platform terms",
+      "attribution": "SmartHubs Open Data Platform",
+      "url": "https://data.smartmobilityhubs.eu/"
+    },
+    "csv": "https://data.smartmobilityhubs.eu/wiki/Special:Ask/-5B-5BCategory:Semorg-2Dhub-5D-5D/-3FSemorg-2Dhub-2Dname-23ISO%3DName-20of-20Hub/-3FSemorg-2Dhub-2Ddescription-23ISO%3DShort-20Description/-3FSemorg-2Dhub-2Dcity-23ISO%3DCity/-3FSemorg-2Dhub-2Dcountry-23ISO%3DCountry/-3FSemorg-2Dhub-2Dcoordinates-23ISO%3DCoordinates/-3FSemorg-2Dhub-2Dnetwork-23ISO%3DNetworks/mainlabel%3D-2D/limit%3D1000/offset%3D0/format%3Dcsv/searchlabel%3D-3Ci-20class%3D%22fa-20fa-2Ddownload%22-3E-3C-2Fi-3E-20Download-20as-20CSV/default%3Dno-20entries-20so-20far%E2%80%A6/sep%3D-3B/filename%3DHubs.csv"
+  },
   "lodes": {
     "citation": {
       "provider": "lodes",
@@ -2483,6 +2528,28 @@ export const CAPABILITIES_RAW = [
     "returns": "GtfsRoute",
     "query": [
       "url"
+    ]
+  },
+  {
+    "id": "smart-hubs",
+    "kind": "capability",
+    "fn": "smartHubs",
+    "name": "SmartHubs neighborhood mobility hubs",
+    "tags": [
+      "transit",
+      "present",
+      "bounds",
+      "world"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "smartHubs"
+    ],
+    "returns": "MobilityHub[]",
+    "query": [
+      "bounds"
     ]
   },
   {

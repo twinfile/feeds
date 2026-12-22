@@ -14,7 +14,7 @@ Live tiles for each capability, with Chattanooga, Boston, Inglewood, Tokyo, Duba
 | space | [SWPC](https://twinfile.github.io/feeds/#space-weather) |
 | water | [river](https://twinfile.github.io/feeds/#river-gauge), [rivers](https://twinfile.github.io/feeds/#river-gauges), [USGS](https://twinfile.github.io/feeds/#water-gauges), [tide](https://twinfile.github.io/feeds/#tide), [predictions](https://twinfile.github.io/feeds/#tide-predictions), [datums](https://twinfile.github.io/feeds/#tide-datums), [flood stages](https://twinfile.github.io/feeds/#tide-flood-levels), [water temp](https://twinfile.github.io/feeds/#water-temperature), [current](https://twinfile.github.io/feeds/#harbor-current), [harbor wind](https://twinfile.github.io/feeds/#harbor-wind) |
 | calendar | [holidays](https://twinfile.github.io/feeds/#holidays) |
-| transit | [bikes](https://twinfile.github.io/feeds/#bike-stations) |
+| transit | [bikes](https://twinfile.github.io/feeds/#bike-stations), SmartHubs neighborhood hubs |
 | civic | [ZIP demographics](https://twinfile.github.io/feeds/#zip-demographics), [PEP migration](https://twinfile.github.io/feeds/#county-pep-migration), [IRS migration](https://twinfile.github.io/feeds/#county-irs-migration), [LODES jobs](https://twinfile.github.io/feeds/#county-lodes-jobs), [SVI](https://twinfile.github.io/feeds/#svi-tracts) |
 
 Code is MIT. Each record carries the provider license and attribution.

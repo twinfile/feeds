@@ -7,7 +7,7 @@ export type { Aircraft, AircraftSnapshot, AirportSite, AirHour, AirMonitor, AirN
 export type { HarborCurrent, HarborCurrentSample, HarborWind, HarborWindSample, RiverFloodGauge, RiverGauge, RiverStageSample, Tide, TideDatums, TideFloodLevels, TideHighLow, TidePredictions, TideSample, WaterGauge, WaterReading, WaterTemperature, WaterTempSample } from './types/water.js';
 export type { ClimateDay, ClimateNormals } from './types/climate.js';
 export type { RadarComposite, RadarFrame } from './types/radar.js';
-export type { BikeStation, GtfsRoute, GtfsStop, TransitStopTime, TransitTripUpdate, TransitVehicle } from './types/transit.js';
+export type { BikeStation, GtfsRoute, GtfsStop, MobilityHub, TransitStopTime, TransitTripUpdate, TransitVehicle } from './types/transit.js';
 export type { AisStreamUpdate, BuoyObservation, PlatformObservation, PlatformReading, Vessel } from './types/sea.js';
 export type { CloseApproach, OrbitalElements, WildlifeObservation } from './types/science.js';
 export type {
@@ -72,6 +72,7 @@ export { gbfsStations, type GbfsStationsQuery } from './transit/gbfs.js';
 export { fetchBytes, fetchJson, fetchText } from './http.js';
 export { fetchGtfsZip, gtfsRoutes, gtfsStops, isGtfsZipBytes, parseGtfsRoutes, parseGtfsStops, parseTripUpdates, parseVehiclePositions, tripUpdates, unzip, vehiclePositions, type GtfsRealtimeQuery, type GtfsZipQuery } from './transit/gtfs.js';
 export { fetchMobilityDatabaseCsv, mobilityDatabaseFeedsCsvUrl } from './transit/mobility.js';
+export { parseDmsPair, parseSmartHubsCsv, smartHubs, type SmartHubsQuery } from './transit/smart-hubs.js';
 export { adsbFiAircraft, adsbLolAircraft, type AircraftQuery } from './air/adsb.js';
 export { ourAirports, vrsAirlineRoutes, vrsAirlines } from './air/standing.js';
 export { AISSTREAM_URL, aisHubVessels, aisStreamSubscribe, openWatersVessels, parseAisStreamMessage, type AisQuery } from './sea/ais.js';
