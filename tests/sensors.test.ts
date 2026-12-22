@@ -4,6 +4,9 @@ import {
   adsbFiAircraft,
   arcgisFeatures,
   caltransClosures,
+  ckanDatastoreSearch,
+  erddapTable,
+  lastFinite,
   parseDmsPair,
   parseSmartHubsCsv,
   smartHubs,
@@ -219,5 +222,27 @@ describe('sensor capabilities', () => {
     expect((await caltransClosures({ url: 'https://example.test/lcsStatus.json', tz: 'America/Los_Angeles', ...gis }))[0]?.closureId).toBe('C1');
     expect((await caltransClosures({ district: 7, tz: 'America/Los_Angeles', ...gis }))[0]?.closureId).toBe('C1');
     expect((await ipawsAlerts(gis))[0]?.event).toBe('Test');
+  });
+
+  it('reads ERDDAP tabledap rows and CKAN datastore records', async () => {
+    const csv = [
+      'time,sea_water_temperature',
+      'UTC,°C',
+      '2026-12-20T16:00:00Z,NaN',
+      '2026-12-20T17:00:00Z,17.8',
+    ].join('\n');
+    const rows = await erddapTable({
+      dataset: 'monterey-bay-aquarium-seawate',
+      columns: ['time', 'sea_water_temperature'],
+      since: '2026-12-18T00:00:00.000Z',
+      ...mockIo({ 'monterey-bay-aquarium-seawate.csv': csv }),
+    });
+    expect(lastFinite(rows, 'sea_water_temperature')).toEqual({ v: 17.8, t: '2026-12-20T17:00:00Z' });
+    const beaches = await ckanDatastoreSearch({
+      resource: 'stations',
+      filters: { County: 'Monterey' },
+      ...mockIo({ datastore_search: { success: true, result: { records: [{ Station_id: 1, Beach_Name: 'Del Monte Beach' }] } } }),
+    });
+    expect(beaches[0]?.Beach_Name).toBe('Del Monte Beach');
   });
 });
