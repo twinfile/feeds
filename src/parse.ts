@@ -28,7 +28,7 @@ export function inBounds(lat: number, lon: number, bounds: { south: number; west
   return lon >= bounds.west || lon <= bounds.east;
 }
 
-export function csv(text: string): Record<string, string>[] {
+export function csv(text: string, delimiter = ','): Record<string, string>[] {
   const rows: string[][] = [];
   let row: string[] = [], field = '', quoted = false;
   for (let i = 0; i < text.length; i++) {
@@ -39,7 +39,7 @@ export function csv(text: string): Record<string, string>[] {
         else quoted = false;
       } else field += c;
     } else if (c === '"') quoted = true;
-    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === delimiter) { row.push(field); field = ''; }
     else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
     else if (c !== '\r') field += c;
   }

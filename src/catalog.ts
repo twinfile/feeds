@@ -84,6 +84,7 @@ export const CITATIONS = {
   lodes: SOURCES.lodes.citation,
   irs: SOURCES.irs.citation,
   cdcSvi: SOURCES.cdcSvi.citation,
+  smartHubs: SOURCES.smartHubs.citation,
 } as const satisfies Record<string, Citation>;
 
 /** Named catalog row. New YAML sources are available without a schema edit. */

@@ -54,3 +54,13 @@ export interface GtfsStop {
   lon: number;
   locationType?: string;
 }
+
+export interface MobilityHub extends RecordMeta {
+  name: string;
+  lat: number;
+  lon: number;
+  city?: string;
+  country?: string;
+  description?: string;
+  networks?: string[];
+}

@@ -39,6 +39,7 @@ describe('parse helpers', () => {
     expect(ts(1797789600)).toBe(1797789600000);
     expect(ts('2026-12-20T18:00:00Z')).toBe(Date.parse('2026-12-20T18:00:00Z'));
     expect(csv('a,b\n1,2\n')).toEqual([{ a: '1', b: '2' }]);
+    expect(csv('a;b\n1;2\n', ';')).toEqual([{ a: '1', b: '2' }]);
     expect(inBounds(35, -85.3, { south: 34.9, west: -85.5, north: 35.2, east: -85.1 })).toBe(true);
   });
 });
