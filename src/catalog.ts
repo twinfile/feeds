@@ -91,6 +91,11 @@ export const CITATIONS = {
   ioda: SOURCES.ioda.citation,
   cloudflareRadar: SOURCES.cloudflareRadar.citation,
   ripeStat: SOURCES.ripeStat.citation,
+  tfl: SOURCES.tfl.citation,
+  metoffice: SOURCES.metoffice.citation,
+  eaFlood: SOURCES.eaFlood.citation,
+  uaeHolidays: SOURCES.uaeHolidays.citation,
+  indiaHolidays: SOURCES.indiaHolidays.citation,
 } as const satisfies Record<string, Citation>;
 
 /** Named catalog row. New YAML sources are available without a schema edit. */

@@ -124,3 +124,16 @@ export interface WaterGauge extends RecordMeta {
   lon: number;
   readings: WaterReading[];
 }
+
+export interface FloodReading extends RecordMeta {
+  measure: string;
+  station?: string;
+  value: number;
+  unit?: string;
+}
+
+export interface MarineLevel extends RecordMeta {
+  lat: number;
+  lon: number;
+  levelMsl: number;
+}

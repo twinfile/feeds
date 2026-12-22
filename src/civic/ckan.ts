@@ -11,6 +11,11 @@ export interface CkanDatastoreQuery extends FeedIo {
   limit?: number;
 }
 
+export interface CkanSqlQuery extends FeedIo {
+  sql: string;
+  url?: string;
+}
+
 /** CKAN datastore_search rows. Defaults to the California open-data portal. */
 export async function ckanDatastoreSearch(query: CkanDatastoreQuery): Promise<Record<string, unknown>[]> {
   const url = withQuery(query.url ?? SOURCES.caBeaches.search, {
@@ -21,5 +26,13 @@ export async function ckanDatastoreSearch(query: CkanDatastoreQuery): Promise<Re
   });
   const raw = await getJson(url, { ...query, timeoutMs: query.timeoutMs ?? 40_000 }) as { success?: boolean; result?: { records?: Record<string, unknown>[] } };
   if (raw.success === false || !Array.isArray(raw.result?.records)) throw new FeedError('CKAN datastore_search missing records', 'ckan');
+  return raw.result.records;
+}
+
+/** CKAN datastore_search_sql rows. Defaults to Analyze Boston. */
+export async function ckanDatastoreSql(query: CkanSqlQuery): Promise<Record<string, unknown>[]> {
+  const url = withQuery(query.url ?? SOURCES.bostonOpen.sql, { sql: query.sql });
+  const raw = await getJson(url, { ...query, timeoutMs: query.timeoutMs ?? 45_000 }) as { success?: boolean; result?: { records?: Record<string, unknown>[] } };
+  if (raw.success === false || !Array.isArray(raw.result?.records)) throw new FeedError('CKAN datastore_search_sql missing records', 'ckan');
   return raw.result.records;
 }

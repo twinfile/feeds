@@ -10,6 +10,18 @@ export interface BikeStation extends RecordMeta {
   capacity?: number;
   renting: boolean;
   returning: boolean;
+  installed?: boolean;
+  locked?: boolean;
+}
+
+export interface LineStatus extends RecordMeta {
+  line: string;
+  name: string;
+  status: string;
+  reason?: string;
+  start?: number;
+  end?: number;
+  severity: 0 | 1 | 2 | 3;
 }
 
 export interface TransitVehicle extends RecordMeta {
