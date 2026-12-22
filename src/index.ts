@@ -10,6 +10,7 @@ export type { RadarComposite, RadarFrame } from './types/radar.js';
 export type { BikeStation, GtfsRoute, GtfsStop, MobilityHub, TransitStopTime, TransitTripUpdate, TransitVehicle } from './types/transit.js';
 export type { AisStreamUpdate, BuoyObservation, PlatformObservation, PlatformReading, Vessel } from './types/sea.js';
 export type { CloseApproach, OrbitalElements, WildlifeObservation } from './types/science.js';
+export type { AtlasProbeCensus, IodaEntityType, InternetOutage, InternetReachability, RoutingVisibility } from './types/internet.js';
 export type {
   CountyAcsMobility,
   CountyIrsMigration,
@@ -150,3 +151,7 @@ export { parseSviTracts, sviTracts } from './civic/svi.js';
 export { unzipCsvText, unzipFiles } from './zip.js';
 export { caltransClosures, type CaltransQuery } from './roads/caltrans.js';
 export { fetchIpawsArchive, ipawsAlerts, ipawsArchiveRows, type IpawsArchiveQuery, type IpawsQuery } from './alerts/ipaws.js';
+export { cloudflareRadarOutages, parseCloudflareRadarOutages, type CloudflareRadarOutagesQuery } from './internet/cloudflare.js';
+export { iodaOutages, iodaSignals, parseIodaOutages, parseIodaSignals, type IodaOutagesQuery, type IodaSignalsQuery } from './internet/ioda.js';
+export { parseAtlasProbeCensus, ripeAtlasProbes, type RipeAtlasProbesQuery } from './internet/atlas.js';
+export { normalizeAsn, parseRipestatRouting, ripestatRouting, type RipestatRoutingQuery } from './internet/ripestat.js';

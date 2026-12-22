@@ -594,7 +594,11 @@ ioda:
     attribution: Georgia Tech IODA
     url: https://ioda.inetintel.cc.gatech.edu/
   api: https://api.ioda.inetintel.cc.gatech.edu/v2
+  outages: https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events
+  signals: https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/{entityType}/{entityCode}
   regionPage: https://ioda.inetintel.cc.gatech.edu/region/{region}
+  countryPage: https://ioda.inetintel.cc.gatech.edu/country/{country}
+  asnPage: https://ioda.inetintel.cc.gatech.edu/asn/{asn}
 
 cloudflareRadar:
   citation:
