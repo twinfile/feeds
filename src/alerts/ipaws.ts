@@ -38,6 +38,12 @@ export async function fetchIpawsArchive(query: IpawsArchiveQuery = {}): Promise<
   return getJson(url, { ...query, timeoutMs: query.timeoutMs ?? 40_000 });
 }
 
+function ipawsGeocodes(info: Record<string, unknown> | undefined): string[] | undefined {
+  const areas = Array.isArray(info?.area) ? info.area as { geocode?: { value?: string }[] }[] : [];
+  const codes = areas.flatMap((area) => (area.geocode ?? []).map((g) => g.value).filter((v): v is string => Boolean(v)));
+  return codes.length ? codes : undefined;
+}
+
 export async function ipawsAlerts(query: IpawsQuery = {}): Promise<WeatherAlert[]> {
   const now = nowOf(query);
   const since = new Date(now - (query.days ?? 14) * 864e5).toISOString();
@@ -61,6 +67,7 @@ export async function ipawsAlerts(query: IpawsQuery = {}): Promise<WeatherAlert[
       area: String((info?.area as { areaDesc?: string }[] | undefined)?.[0]?.areaDesc ?? row.sender ?? ''),
       severity: 1,
       office: row.sender ? String(row.sender) : undefined,
+      geocodes: ipawsGeocodes(info),
     }));
   }
   return out;

@@ -10,6 +10,8 @@ import { spaceWeather } from '../dist/hazards/swpc.js';
 import { airQuality } from '../dist/air/open-meteo.js';
 import { airNowAreas, airNowMonitors } from '../dist/air/airnow.js';
 import { radiation } from '../dist/air/safecast.js';
+import { safecastAir } from '../dist/air/safecast-air.js';
+import { airnote } from '../dist/air/airnote.js';
 import { holidays } from '../dist/calendar/nager.js';
 import { gbfsStations } from '../dist/transit/gbfs.js';
 import { harborCurrent, harborWind, tide, tideDatums, tideFloodLevels, tidePredictions, waterTemperature } from '../dist/water/coops.js';
@@ -479,6 +481,38 @@ async function loadRadiation() {
   });
 }
 
+async function loadSafecastAir() {
+  const rows = await safecastAir({ at: PLACE.at, distanceM: 80_000, timeoutMs: 40_000, ...pageIo() });
+  const ordered = [...rows].sort((a, b) => a.t - b.t);
+  const top = ordered.at(-1);
+  const graph = fromSamples(ordered, (row) => row.value, 18);
+  return tile({
+    value: top?.value ?? 0,
+    unit: top?.unit ?? 'µg/m³',
+    label: rows.length ? `${rows.length} PM readings` : 'No recent Safecast Air hits',
+    citation: citeOf(top) || 'Safecast / Airnote',
+    ...graph,
+    t: top?.t,
+    digits: 1,
+  });
+}
+
+async function loadAirnote() {
+  const rows = await airnote({ at: PLACE.at, distanceM: 80_000, timeoutMs: 40_000, ...pageIo() });
+  const ordered = [...rows].sort((a, b) => a.t - b.t);
+  const top = ordered.at(-1);
+  const graph = fromSamples(ordered, (row) => row.value, 18);
+  return tile({
+    value: top?.value ?? 0,
+    unit: top?.unit ?? 'µg/m³',
+    label: rows.length ? `${rows.length} PM readings` : 'No recent Airnote hits',
+    citation: citeOf(top) || 'Blues Airnote',
+    ...graph,
+    t: top?.t,
+    digits: 1,
+  });
+}
+
 async function loadTide() {
   if (PLACE.tide == null) return unavailable(`No tide gauge in ${PLACE.name}`);
   const rec = await tide({ station: PLACE.tide });
@@ -798,6 +832,8 @@ export const TILES = [
   { id: 'air-pm25', domain: 'air', name: 'PM2.5', load: loadAirPm25 },
   { id: 'airnow-areas', domain: 'air', name: 'AirNow areas', load: loadAirNowAreas },
   { id: 'airnow-monitors', domain: 'air', name: 'AirNow monitors', load: loadAirNowMonitors },
+  { id: 'safecast-air', domain: 'air', name: 'Safecast Air', load: loadSafecastAir },
+  { id: 'airnote', domain: 'air', name: 'Airnote', load: loadAirnote },
   { id: 'radiation', domain: 'radiation', name: 'Radiation', load: loadRadiation },
   { id: 'alerts-active', domain: 'alerts', name: 'Active alerts', load: loadAlerts },
   { id: 'alerts-flood', domain: 'alerts', name: 'Flood alerts', load: loadAlertFlood },

@@ -54,6 +54,8 @@ export const CITATIONS = {
   swpc: SOURCES.swpc.citation,
   nager: SOURCES.nager.citation,
   safecast: SOURCES.safecast.citation,
+  safecastAir: SOURCES.safecastAir.citation,
+  airnote: SOURCES.airnote.citation,
   coops: SOURCES.coops.citation,
   acis: SOURCES.acis.citation,
   airnow: SOURCES.airnow.citation,
@@ -91,6 +93,11 @@ export const CITATIONS = {
   ioda: SOURCES.ioda.citation,
   cloudflareRadar: SOURCES.cloudflareRadar.citation,
   ripeStat: SOURCES.ripeStat.citation,
+  tfl: SOURCES.tfl.citation,
+  metoffice: SOURCES.metoffice.citation,
+  eaFlood: SOURCES.eaFlood.citation,
+  uaeHolidays: SOURCES.uaeHolidays.citation,
+  indiaHolidays: SOURCES.indiaHolidays.citation,
 } as const satisfies Record<string, Citation>;
 
 /** Named catalog row. New YAML sources are available without a schema edit. */

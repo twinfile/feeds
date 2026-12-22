@@ -9,7 +9,9 @@ export const CATALOG_RAW = {
     },
     "forecast": "https://api.open-meteo.com/v1/forecast",
     "archive": "https://archive-api.open-meteo.com/v1/archive",
-    "air": "https://air-quality-api.open-meteo.com/v1/air-quality"
+    "air": "https://air-quality-api.open-meteo.com/v1/air-quality",
+    "marine": "https://marine-api.open-meteo.com/v1/marine",
+    "marineDocs": "https://open-meteo.com/en/docs/marine-weather-api"
   },
   "nws": {
     "citation": {
@@ -195,6 +197,11 @@ export const CATALOG_RAW = {
         "info": "https://gbfs.bcycle.com/1/bcycle_santacruz/station_information.json",
         "status": "https://gbfs.bcycle.com/1/bcycle_santacruz/station_status.json",
         "page": "https://santacruz.bcycle.com/"
+      },
+      "careemBike": {
+        "info": "https://careem.publicbikesystem.net/customer/gbfs/v3.0/station_information",
+        "status": "https://careem.publicbikesystem.net/customer/gbfs/v3.0/station_status",
+        "page": "https://www.careem.com/en-AE/careem-bike/"
       }
     }
   },
@@ -273,6 +280,11 @@ export const CATALOG_RAW = {
         "tripUpdates": "https://rt.scmetro.org/gtfsrt/trips",
         "zip": "https://developer.scmetro.org/gtfs.zip",
         "page": "https://developer.scmetro.org/"
+      },
+      "delhiBuses": {
+        "vehicles": "https://dts-backend.transportstack.in/api/dataset/otd/get-file?agency=delhi-buses&category=realtime_gtfs&filename=VehiclePositions.pb",
+        "zip": "https://dts-backend.transportstack.in/api/dataset/otd/download-file?agency=delhi-buses&category=static_gtfs&filename=delhi_buses_static_gtfs_v1.zip",
+        "page": "https://delhi.transportstack.in/"
       }
     }
   },
@@ -1509,6 +1521,17 @@ export const CATALOG_RAW = {
     "region": "us-west-2",
     "prefix": "ingest/prd/s3raw/"
   },
+  "airnote": {
+    "citation": {
+      "provider": "airnote",
+      "license": "CC0",
+      "attribution": "Blues Airnote",
+      "url": "https://airnote.live/"
+    },
+    "bucket": "blues-event-archive",
+    "region": "us-east-1",
+    "prefix": "airnote/"
+  },
   "s3": {
     "citation": {
       "provider": "s3",
@@ -1585,6 +1608,55 @@ export const CATALOG_RAW = {
     },
     "csv": "https://zenodo.org/records/14848086/files/SVI_2022_US.csv?download=1",
     "csvApi": "https://zenodo.org/api/records/14848086/files/SVI_2022_US.csv/content"
+  },
+  "tfl": {
+    "citation": {
+      "provider": "tfl",
+      "license": "TfL Open Data",
+      "attribution": "Transport for London",
+      "url": "https://tfl.gov.uk/"
+    },
+    "bikePoint": "https://api.tfl.gov.uk/BikePoint",
+    "bikePage": "https://tfl.gov.uk/modes/cycling/santander-cycles",
+    "lineStatus": "https://api.tfl.gov.uk/Line/Mode/{modes}/Status",
+    "statusPage": "https://tfl.gov.uk/tube-dlr-overground/status/",
+    "defaultModes": "tube,dlr,overground,elizabeth-line,tram"
+  },
+  "metoffice": {
+    "citation": {
+      "provider": "metoffice",
+      "license": "Crown copyright",
+      "attribution": "Met Office",
+      "url": "https://www.metoffice.gov.uk/"
+    },
+    "warningsRss": "https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/{region}",
+    "warningsPage": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings"
+  },
+  "eaFlood": {
+    "citation": {
+      "provider": "eaFlood",
+      "license": "Open Government Licence v3.0",
+      "attribution": "Environment Agency",
+      "url": "https://environment.data.gov.uk/flood-monitoring/"
+    },
+    "latest": "https://environment.data.gov.uk/flood-monitoring/id/measures/{measure}/readings?latest",
+    "stationPage": "https://environment.data.gov.uk/flood-monitoring/id/stations/{station}"
+  },
+  "uaeHolidays": {
+    "citation": {
+      "provider": "uaeHolidays",
+      "license": "public government holiday list",
+      "attribution": "UAE Government",
+      "url": "https://u.ae/en/information-and-services/public-holidays-and-religious-affairs/public-holidays"
+    }
+  },
+  "indiaHolidays": {
+    "citation": {
+      "provider": "indiaHolidays",
+      "license": "public government holiday list",
+      "attribution": "Government of India",
+      "url": "https://dopt.gov.in/"
+    }
   }
 } as const;
 export const TAGS_RAW = {
@@ -1854,6 +1926,57 @@ export const CAPABILITIES_RAW = [
       "at",
       "bounds",
       "distanceM"
+    ]
+  },
+  {
+    "id": "safecast-air",
+    "kind": "capability",
+    "fn": "safecastAir",
+    "name": "Safecast Air PM readings near a point",
+    "tags": [
+      "air",
+      "present",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "safecastAir",
+      "airnote"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "at",
+      "bounds",
+      "distanceM",
+      "parameter"
+    ]
+  },
+  {
+    "id": "airnote",
+    "kind": "capability",
+    "fn": "airnote",
+    "name": "Airnote PM readings near a point",
+    "tags": [
+      "air",
+      "present",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "at",
+      "bounds",
+      "distanceM",
+      "parameter"
     ]
   },
   {
@@ -3454,6 +3577,114 @@ export const CAPABILITIES_RAW = [
     ]
   },
   {
+    "id": "safecast-air-readings",
+    "kind": "primitive",
+    "fn": "safecastAirReadings",
+    "name": "Safecast Air PM readings from the ingest archive",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "safecastAir"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "capturedAfter",
+      "parameter",
+      "maxObjects",
+      "lookbackDays",
+      "at",
+      "bounds",
+      "distanceM"
+    ]
+  },
+  {
+    "id": "airnote-month",
+    "kind": "primitive",
+    "fn": "listAirnoteMonthKeys",
+    "name": "Airnote archive object keys for one month",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "string[]",
+    "query": [
+      "monthIso",
+      "bucket",
+      "prefix",
+      "region"
+    ]
+  },
+  {
+    "id": "airnote-object",
+    "kind": "primitive",
+    "fn": "fetchAirnoteObject",
+    "name": "Raw Airnote archive object JSON",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "object",
+    "query": [
+      "key",
+      "bucket",
+      "region"
+    ]
+  },
+  {
+    "id": "airnote-readings",
+    "kind": "primitive",
+    "fn": "airnoteReadings",
+    "name": "Airnote PM readings from the event archive",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "capturedAfter",
+      "parameter",
+      "maxObjects",
+      "at",
+      "bounds",
+      "distanceM"
+    ]
+  },
+  {
     "id": "gtfs-zip",
     "kind": "primitive",
     "fn": "fetchGtfsZip",
@@ -3956,6 +4187,161 @@ export const CAPABILITIES_RAW = [
     "returns": "RoutingVisibility",
     "query": [
       "asn"
+    ]
+  },
+  {
+    "id": "tfl-bike-points",
+    "kind": "capability",
+    "fn": "tflBikePoints",
+    "name": "TfL BikePoint dock availability",
+    "tags": [
+      "transit",
+      "present",
+      "bounds",
+      "station"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "tfl"
+    ],
+    "returns": "BikeStation[]",
+    "query": [
+      "bounds"
+    ]
+  },
+  {
+    "id": "tfl-line-status",
+    "kind": "capability",
+    "fn": "tflLineStatus",
+    "name": "TfL line status",
+    "tags": [
+      "transit",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "tfl"
+    ],
+    "returns": "LineStatus[]",
+    "query": [
+      "modes"
+    ]
+  },
+  {
+    "id": "metoffice-warnings",
+    "kind": "capability",
+    "fn": "metOfficeWarnings",
+    "name": "Met Office regional warnings",
+    "tags": [
+      "alerts",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "metoffice"
+    ],
+    "returns": "WeatherAlert[]",
+    "query": [
+      "region"
+    ]
+  },
+  {
+    "id": "ea-flood-latest",
+    "kind": "capability",
+    "fn": "eaFloodLatest",
+    "name": "Environment Agency latest flood-monitoring reading",
+    "tags": [
+      "water",
+      "present",
+      "station"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "eaFlood"
+    ],
+    "returns": "FloodReading",
+    "query": [
+      "measure",
+      "station"
+    ]
+  },
+  {
+    "id": "marine-sea-level",
+    "kind": "capability",
+    "fn": "marineSeaLevel",
+    "name": "Open-Meteo marine sea level at a point",
+    "tags": [
+      "water",
+      "present",
+      "point"
+    ],
+    "basis": [
+      "estimated"
+    ],
+    "providers": [
+      "open-meteo"
+    ],
+    "returns": "MarineLevel",
+    "query": [
+      "at",
+      "tz"
+    ]
+  },
+  {
+    "id": "listed-holidays",
+    "kind": "capability",
+    "fn": "listedHolidays",
+    "name": "Published holiday tables for countries Nager.Date omits",
+    "tags": [
+      "calendar",
+      "past",
+      "present",
+      "future",
+      "country"
+    ],
+    "basis": [
+      "scheduled"
+    ],
+    "providers": [
+      "uaeHolidays",
+      "indiaHolidays"
+    ],
+    "returns": "Holiday[]",
+    "query": [
+      "country",
+      "year"
+    ]
+  },
+  {
+    "id": "ckan-sql",
+    "kind": "primitive",
+    "fn": "ckanDatastoreSql",
+    "name": "CKAN datastore SQL rows",
+    "tags": [
+      "civic",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "historical"
+    ],
+    "providers": [
+      "bostonOpen"
+    ],
+    "returns": "Record[]",
+    "query": [
+      "sql",
+      "url"
     ]
   }
 ] as const;
