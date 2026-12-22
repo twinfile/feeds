@@ -64,14 +64,14 @@ export interface RadiationReading extends RecordMeta {
   deviceId?: string;
 }
 
-export interface SafecastAirReading {
-  id: string;
+export interface SafecastAirReading extends RecordMeta {
   lat: number;
   lon: number;
   value: number;
   unit: string;
   capturedAt: string;
   parameter: string;
+  deviceId?: string;
 }
 
 export interface Aircraft extends RecordMeta {

@@ -1509,6 +1509,17 @@ export const CATALOG_RAW = {
     "region": "us-west-2",
     "prefix": "ingest/prd/s3raw/"
   },
+  "airnote": {
+    "citation": {
+      "provider": "airnote",
+      "license": "CC0",
+      "attribution": "Blues Airnote",
+      "url": "https://airnote.live/"
+    },
+    "bucket": "blues-event-archive",
+    "region": "us-east-1",
+    "prefix": "airnote/"
+  },
   "s3": {
     "citation": {
       "provider": "s3",
@@ -1854,6 +1865,57 @@ export const CAPABILITIES_RAW = [
       "at",
       "bounds",
       "distanceM"
+    ]
+  },
+  {
+    "id": "safecast-air",
+    "kind": "capability",
+    "fn": "safecastAir",
+    "name": "Safecast Air PM readings near a point",
+    "tags": [
+      "air",
+      "present",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "safecastAir",
+      "airnote"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "at",
+      "bounds",
+      "distanceM",
+      "parameter"
+    ]
+  },
+  {
+    "id": "airnote",
+    "kind": "capability",
+    "fn": "airnote",
+    "name": "Airnote PM readings near a point",
+    "tags": [
+      "air",
+      "present",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "at",
+      "bounds",
+      "distanceM",
+      "parameter"
     ]
   },
   {
@@ -3451,6 +3513,114 @@ export const CAPABILITIES_RAW = [
       "bucket",
       "prefix",
       "region"
+    ]
+  },
+  {
+    "id": "safecast-air-readings",
+    "kind": "primitive",
+    "fn": "safecastAirReadings",
+    "name": "Safecast Air PM readings from the ingest archive",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "safecastAir"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "capturedAfter",
+      "parameter",
+      "maxObjects",
+      "lookbackDays",
+      "at",
+      "bounds",
+      "distanceM"
+    ]
+  },
+  {
+    "id": "airnote-month",
+    "kind": "primitive",
+    "fn": "listAirnoteMonthKeys",
+    "name": "Airnote archive object keys for one month",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "string[]",
+    "query": [
+      "monthIso",
+      "bucket",
+      "prefix",
+      "region"
+    ]
+  },
+  {
+    "id": "airnote-object",
+    "kind": "primitive",
+    "fn": "fetchAirnoteObject",
+    "name": "Raw Airnote archive object JSON",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "object",
+    "query": [
+      "key",
+      "bucket",
+      "region"
+    ]
+  },
+  {
+    "id": "airnote-readings",
+    "kind": "primitive",
+    "fn": "airnoteReadings",
+    "name": "Airnote PM readings from the event archive",
+    "tags": [
+      "air",
+      "past",
+      "present",
+      "world",
+      "point",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "airnote"
+    ],
+    "returns": "SafecastAirReading[]",
+    "query": [
+      "capturedAfter",
+      "parameter",
+      "maxObjects",
+      "at",
+      "bounds",
+      "distanceM"
     ]
   },
   {

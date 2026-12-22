@@ -54,6 +54,8 @@ export const CITATIONS = {
   swpc: SOURCES.swpc.citation,
   nager: SOURCES.nager.citation,
   safecast: SOURCES.safecast.citation,
+  safecastAir: SOURCES.safecastAir.citation,
+  airnote: SOURCES.airnote.citation,
   coops: SOURCES.coops.citation,
   acis: SOURCES.acis.citation,
   airnow: SOURCES.airnow.citation,
