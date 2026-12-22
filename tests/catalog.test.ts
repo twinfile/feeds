@@ -9,7 +9,12 @@ describe('source catalog', () => {
     expect(SOURCES.firms.usa.every((url) => url.startsWith('https://'))).toBe(true);
     expect(SOURCES.gbfs.systems.bluebikes?.info).toContain('gbfs.lyft.com');
     expect(SOURCES.gbfs.systems.bayWheels?.info).toContain('gbfs/2.3/bay');
+    expect(SOURCES.gbfs.systems.santaCruzBcycle?.info).toContain('bcycle_santacruz');
     expect(SOURCES.gtfs.agencies.carta?.zip).toContain('gocarta');
+    expect(SOURCES.gtfs.agencies.mst?.vehicles).toContain('gtfs.mst.org');
+    expect(SOURCES.gtfs.agencies.scmtd?.vehicles).toContain('rt.scmetro.org');
+    expect(SOURCES.cencoos.tabledap).toContain('erddap.cencoos.org');
+    expect(SOURCES.caBeaches.search).toContain('datastore_search');
     expect(SOURCES.gtfs.agencies.bart?.tripUpdates).toContain('api.bart.gov');
     expect(SOURCES.gtfs.agencies.muni?.zip).toContain('sfmta.com');
     expect(SOURCES.sf511.vehicles).toContain('{apiKey}');

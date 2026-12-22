@@ -190,6 +190,11 @@ export const CATALOG_RAW = {
         "info": "https://gbfs.lyft.com/gbfs/2.3/bay/en/station_information.json",
         "status": "https://gbfs.lyft.com/gbfs/2.3/bay/en/station_status.json",
         "page": "https://www.lyft.com/bikes/bay-wheels"
+      },
+      "santaCruzBcycle": {
+        "info": "https://gbfs.bcycle.com/1/bcycle_santacruz/station_information.json",
+        "status": "https://gbfs.bcycle.com/1/bcycle_santacruz/station_status.json",
+        "page": "https://santacruz.bcycle.com/"
       }
     }
   },
@@ -256,6 +261,18 @@ export const CATALOG_RAW = {
       "muni": {
         "zip": "https://muni-gtfs.apps.sfmta.com/data/muni_gtfs-current.zip",
         "page": "https://www.sfmta.com/"
+      },
+      "mst": {
+        "vehicles": "https://gtfs.mst.org/TMGTFSRealTimeWebService/Vehicle/VehiclePositions.pb",
+        "tripUpdates": "https://gtfs.mst.org/TMGTFSRealTimeWebService/TripUpdate/TripUpdates.pb",
+        "zip": "https://mst.org/google/google_transit.zip",
+        "page": "https://mst.org/developer-resources/"
+      },
+      "scmtd": {
+        "vehicles": "https://rt.scmetro.org/gtfsrt/vehicles",
+        "tripUpdates": "https://rt.scmetro.org/gtfsrt/trips",
+        "zip": "https://developer.scmetro.org/gtfs.zip",
+        "page": "https://developer.scmetro.org/"
       }
     }
   },
@@ -383,6 +400,28 @@ export const CATALOG_RAW = {
       "url": "https://cwwp2.dot.ca.gov/"
     },
     "lcs": "https://cwwp2.dot.ca.gov/data/d{district}/lcs/lcsStatusD{districtPadded}.json"
+  },
+  "cencoos": {
+    "citation": {
+      "provider": "cencoos",
+      "license": "CeNCOOS / MBARI / Aquarium open data with attribution",
+      "attribution": "CeNCOOS",
+      "url": "https://erddap.cencoos.org/erddap/index.html"
+    },
+    "tabledap": "https://erddap.cencoos.org/erddap/tabledap"
+  },
+  "caBeaches": {
+    "citation": {
+      "provider": "caBeaches",
+      "license": "Open Data Commons Attribution License",
+      "attribution": "California State Water Resources Control Board",
+      "url": "https://www.waterboards.ca.gov/water_issues/programs/beaches/"
+    },
+    "search": "https://publish.data.ca.gov/api/3/action/datastore_search",
+    "stations": "98e628ff-d012-4982-ad32-b9f9ad8ab524",
+    "samples": "7bd961cf-abe4-433b-8033-378161237ff3",
+    "advisories": "d5cd6a23-829c-426d-a63e-689a55a3db9c",
+    "page": "https://www.waterboards.ca.gov/water_issues/programs/beaches/"
   },
   "tdot": {
     "citation": {
@@ -2803,6 +2842,51 @@ export const CAPABILITIES_RAW = [
       "bounds",
       "maxAgeMs",
       "skipIds"
+    ]
+  },
+  {
+    "id": "erddap-table",
+    "kind": "capability",
+    "fn": "erddapTable",
+    "name": "ERDDAP tabledap rows",
+    "tags": [
+      "sea",
+      "present"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "cencoos"
+    ],
+    "returns": "Record<string, string>[]",
+    "query": [
+      "dataset",
+      "columns",
+      "since"
+    ]
+  },
+  {
+    "id": "ckan-datastore",
+    "kind": "capability",
+    "fn": "ckanDatastoreSearch",
+    "name": "CKAN datastore search rows",
+    "tags": [
+      "civic",
+      "present"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "caBeaches"
+    ],
+    "returns": "Record<string, unknown>[]",
+    "query": [
+      "resource",
+      "filters",
+      "sort",
+      "limit"
     ]
   },
   {
