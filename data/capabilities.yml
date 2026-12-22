@@ -528,6 +528,26 @@
   returns: BuoyObservation[]
   query: [bounds, maxAgeMs, skipIds]
 
+- id: erddap-table
+  kind: capability
+  fn: erddapTable
+  name: ERDDAP tabledap rows
+  tags: [sea, present]
+  basis: [observed]
+  providers: [cencoos]
+  returns: Record<string, string>[]
+  query: [dataset, columns, since]
+
+- id: ckan-datastore
+  kind: capability
+  fn: ckanDatastoreSearch
+  name: CKAN datastore search rows
+  tags: [civic, present]
+  basis: [observed]
+  providers: [caBeaches]
+  returns: Record<string, unknown>[]
+  query: [resource, filters, sort, limit]
+
 - id: neracoos-platforms
   kind: capability
   fn: neracoosPlatforms

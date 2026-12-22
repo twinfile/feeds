@@ -76,6 +76,8 @@ export const CITATIONS = {
   neracoos: SOURCES.neracoos.citation,
   arcgis: SOURCES.arcgis.citation,
   caltrans: SOURCES.caltrans.citation,
+  cencoos: SOURCES.cencoos.citation,
+  caBeaches: SOURCES.caBeaches.citation,
   ourAirports: SOURCES.ourAirports.citation,
   vrs: SOURCES.vrs.citation,
   launchLibrary: SOURCES.launchLibrary.citation,
