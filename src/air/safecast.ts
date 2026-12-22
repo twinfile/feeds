@@ -36,7 +36,7 @@ export async function fetchSafecastMeasurements(query: SafecastMeasurementsQuery
   const url = withQuery(SOURCES.safecast.measurements, {
     captured_after: query.capturedAfter,
     page: query.page,
-    limit: query.limit,
+    per_page: query.limit,
     latitude: query.at?.lat,
     longitude: query.at?.lon,
     distance: query.distanceM,
