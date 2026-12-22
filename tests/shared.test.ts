@@ -8,6 +8,7 @@ import {
   holidays,
   parseFirmsDetections,
   radiation,
+  safecastAir,
   tide,
 } from '../src/index.ts';
 import { mockIo, NOW } from './mock.ts';
@@ -81,6 +82,24 @@ describe('shared providers', () => {
       }),
     });
     expect(rad[0]?.value).toBe(22);
+    const air = await safecastAir({
+      at,
+      bounds: { south: 34.96, west: -85.5, north: 35.18, east: -85.12 },
+      ...mockIo({
+        's3.us-west-2.amazonaws.com/?': '<ListBucketResult><Key>ingest/prd/s3raw/2026-12-20/a.json</Key></ListBucketResult>',
+        'ingest/prd/s3raw/2026-12-20/a.json': `${JSON.stringify({
+          payload: {
+            pms_pm02_5: 9.4,
+            loc_lat: 35.05,
+            loc_lon: -85.3,
+            when_captured: '2026-12-19T12:00:00Z',
+            service_md5: 'air-1',
+          },
+        })}\n\n`,
+        'blues-event-archive.s3.us-east-1.amazonaws.com/?': '<ListBucketResult></ListBucketResult>',
+      }),
+    });
+    expect(air[0]?.value).toBe(9.4);
     const level = await tide({
       station: 9447130,
       ...mockIo({

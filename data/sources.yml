@@ -1340,6 +1340,16 @@ safecastAir:
   region: us-west-2
   prefix: ingest/prd/s3raw/
 
+airnote:
+  citation:
+    provider: airnote
+    license: CC0
+    attribution: Blues Airnote
+    url: https://airnote.live/
+  bucket: blues-event-archive
+  region: us-east-1
+  prefix: airnote/
+
 s3:
   citation:
     provider: s3

@@ -47,6 +47,8 @@ export const TILE_SCOPE = {
   'air-pm25': POINT,
   'airnow-areas': AREAS,
   'airnow-monitors': BOUNDS,
+  'safecast-air': { kind: 'radius', km: 80, resolution: 4, label: '80 km radius' },
+  airnote: { kind: 'radius', km: 80, resolution: 4, label: '80 km radius' },
   radiation: { kind: 'radius', km: 80, resolution: 4, label: '80 km radius' },
   'alerts-active': ZONES,
   'alerts-flood': ZONES,

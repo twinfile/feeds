@@ -46,6 +46,12 @@ import {
   nwsActiveAlertsUrl,
   parseSafecastAirObject,
   s3ListUrl,
+  airnote,
+  airnoteKeyRange,
+  normalizeAirnoteEvent,
+  parseAirnoteObject,
+  safecastAir,
+  safecastAirReadings,
   safecastAirScanStartDay,
   stormEventsCsvZipUrl,
   tigerZipUrl,
@@ -229,10 +235,10 @@ describe('ingest primitives', () => {
     });
     const io = mockIo({
       's3.us-west-2.amazonaws.com/?': (url) => {
-        if (url.includes('prefix=ingest%2Fprd%2Fs3raw%2F2026-12-01')) {
-          return '<ListBucketResult><Key>ingest/prd/s3raw/2026-12-01/a.json</Key></ListBucketResult>';
-        }
         if (url.includes('prefix=ingest%2Fprd%2Fs3raw%2F2026-12-20')) {
+          return '<ListBucketResult><Key>ingest/prd/s3raw/2026-12-20/a.json</Key></ListBucketResult>';
+        }
+        if (url.includes('prefix=ingest%2Fprd%2Fs3raw%2F2026-12-')) {
           return '<ListBucketResult><Key>ingest/prd/s3raw/2026-12-20/a.json</Key></ListBucketResult>';
         }
         return '<ListBucketResult></ListBucketResult>';
@@ -251,10 +257,107 @@ describe('ingest primitives', () => {
     })).resolves.toEqual(['ingest/prd/s3raw/2026-12-20/a.json']);
     await expect(listSafecastAirDayKeys('2026-12-20', io)).resolves.toEqual(['ingest/prd/s3raw/2026-12-20/a.json']);
     await expect(fetchSafecastAirObject('ingest/prd/s3raw/2026-12-20/a.json', io)).resolves.toContain('pms_pm02_5');
-    await expect(safecastAirScanStartDay(io)).resolves.toBe('2026-12-01');
+    await expect(safecastAirScanStartDay(io)).resolves.toBe('2026-12-20');
     await expect(fetchCdcSviCsv(io)).resolves.toContain('47037');
     await expect(fetchWorldPopRaster({ iso3: 'gbr', ...io })).resolves.toEqual(Uint8Array.from(Buffer.from('tif')));
     await expect(fetchFccTvQuery(io)).resolves.toBe('tv-row');
     await expect(fetchFccFmQuery(io)).resolves.toBe('fm-row');
+  });
+
+  it('reads nearby Safecast Air PM readings from the ingest archive', async () => {
+    const envelope = `${JSON.stringify({
+      payload: {
+        pms_pm02_5: 18.2,
+        loc_lat: 35.05,
+        loc_lon: -85.3,
+        when_captured: '2026-12-20T12:00:00.000Z',
+        device_urn: 'solarcast:9',
+        service_md5: 'pm-1',
+      },
+    })}\n\n${JSON.stringify({
+      payload: {
+        pms_pm02_5: 41,
+        loc_lat: 51.5,
+        loc_lon: -0.12,
+        when_captured: '2026-12-20T12:05:00.000Z',
+        device_urn: 'solarcast:london',
+        service_md5: 'pm-2',
+      },
+    })}\n\n`;
+    const io = mockIo({
+      's3.us-west-2.amazonaws.com/?': (url) => {
+        if (url.includes('2026-12-20') || url.includes('prefix=ingest%2Fprd%2Fs3raw%2F2026-12-')) {
+          return '<ListBucketResult><Key>ingest/prd/s3raw/2026-12-20/a.json</Key></ListBucketResult>';
+        }
+        return '<ListBucketResult></ListBucketResult>';
+      },
+      'ingest/prd/s3raw/2026-12-20/a.json': envelope,
+      'blues-event-archive.s3.us-east-1.amazonaws.com/?': '<ListBucketResult></ListBucketResult>',
+    });
+    const nearby = await safecastAir({
+      at: { lat: 35.0456, lon: -85.3097 },
+      bounds: { south: 34.96, west: -85.5, north: 35.18, east: -85.12 },
+      ...io,
+    });
+    expect(nearby).toHaveLength(1);
+    expect(nearby[0]).toMatchObject({
+      id: 'pm-1',
+      value: 18.2,
+      unit: 'µg/m³',
+      parameter: 'pms_pm02_5',
+      deviceId: 'solarcast:9',
+    });
+    const archive = await safecastAirReadings({ lookbackDays: 1, maxObjects: 1, ...io });
+    expect(archive.map((row) => row.id)).toEqual(['pm-1', 'pm-2']);
+  });
+
+  it('reads nearby Airnote PM readings and merges them into Safecast Air', async () => {
+    expect(airnoteKeyRange('airnote/2026-12/2026-12-20-12:00:00-2026-12-20-18:00:00-2.json')).toEqual({
+      startMs: Date.parse('2026-12-20T12:00:00Z'),
+      endMs: Date.parse('2026-12-20T18:00:00Z'),
+    });
+    const events = [
+      {
+        event: 'note-1',
+        device: 'dev:9',
+        when: Date.parse('2026-12-20T12:00:00Z') / 1000,
+        best_lat: 35.05,
+        best_lon: -85.3,
+        body: { pm02_5: 11.6 },
+      },
+      {
+        event: 'note-2',
+        device: 'dev:london',
+        when: Date.parse('2026-12-20T12:05:00Z') / 1000,
+        best_lat: 51.5,
+        best_lon: -0.12,
+        body: { pm02_5: 22 },
+      },
+    ];
+    expect(parseAirnoteObject(events)).toHaveLength(2);
+    expect(normalizeAirnoteEvent(events[0]!)).toMatchObject({
+      id: 'note-1',
+      value: 11.6,
+      deviceId: 'dev:9',
+      parameter: 'pm02_5',
+    });
+    const io = mockIo({
+      's3.us-west-2.amazonaws.com/?': '<ListBucketResult></ListBucketResult>',
+      'blues-event-archive.s3.us-east-1.amazonaws.com/?': '<ListBucketResult><Key>airnote/2026-12/2026-12-20-12:00:00-2026-12-20-18:00:00-2.json</Key></ListBucketResult>',
+      'airnote/2026-12/2026-12-20-12:00:00-2026-12-20-18:00:00-2.json': events,
+    });
+    const nearby = await airnote({
+      at: { lat: 35.0456, lon: -85.3097 },
+      bounds: { south: 34.96, west: -85.5, north: 35.18, east: -85.12 },
+      ...io,
+    });
+    expect(nearby).toHaveLength(1);
+    expect(nearby[0]?.value).toBe(11.6);
+    const merged = await safecastAir({
+      at: { lat: 35.0456, lon: -85.3097 },
+      bounds: { south: 34.96, west: -85.5, north: 35.18, east: -85.12 },
+      ...io,
+    });
+    expect(merged.map((row) => row.id)).toEqual(['note-1']);
   });
 });

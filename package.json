@@ -1,6 +1,6 @@
 {
   "name": "@twinfile/feeds",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "description": "Provider-agnostic public data access for sensor and civic feeds",
   "license": "MIT",
   "type": "module",

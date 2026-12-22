@@ -7,7 +7,7 @@ Live tiles for each capability, with Chattanooga, Boston, Inglewood, Tokyo, Duba
 | Domain | Tiles |
 | --- | --- |
 | weather | [now](https://twinfile.github.io/feeds/#weather-now), [forecast](https://twinfile.github.io/feeds/#weather-forecast), [climate history](https://twinfile.github.io/feeds/#climate-history), [normals](https://twinfile.github.io/feeds/#climate-normals), [radar](https://twinfile.github.io/feeds/#radar) |
-| air | [model AQI](https://twinfile.github.io/feeds/#air-quality), [AirNow areas](https://twinfile.github.io/feeds/#airnow-areas), [monitors](https://twinfile.github.io/feeds/#airnow-monitors) |
+| air | [model AQI](https://twinfile.github.io/feeds/#air-quality), [AirNow areas](https://twinfile.github.io/feeds/#airnow-areas), [monitors](https://twinfile.github.io/feeds/#airnow-monitors), [Safecast Air](https://twinfile.github.io/feeds/#safecast-air), [Airnote](https://twinfile.github.io/feeds/#airnote) |
 | radiation | [Safecast](https://twinfile.github.io/feeds/#radiation) |
 | alerts | [NWS](https://twinfile.github.io/feeds/#alerts-active), [flood](https://twinfile.github.io/feeds/#alerts-flood), [severe](https://twinfile.github.io/feeds/#alerts-severe), [winter](https://twinfile.github.io/feeds/#alerts-winter), [wind](https://twinfile.github.io/feeds/#alerts-wind), [fire](https://twinfile.github.io/feeds/#alerts-fire), [marine](https://twinfile.github.io/feeds/#alerts-marine), [storm reports](https://twinfile.github.io/feeds/#storm-reports) |
 | hazards | [earthquakes](https://twinfile.github.io/feeds/#earthquakes), [fires](https://twinfile.github.io/feeds/#fires) |

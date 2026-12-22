@@ -54,16 +54,33 @@ export { airQuality, type AirQualityQuery } from './air/open-meteo.js';
 export { airNowAreas, airNowHourStamp, airNowMonitors, parseAirNowAreas, parseAirNowHourly, parseAirNowSites, type AirNowAreasQuery, type AirNowMonitorsQuery } from './air/airnow.js';
 export { fetchSafecastMeasurements, radiation, type RadiationQuery, type SafecastMeasurementsQuery } from './air/safecast.js';
 export {
+  airnote,
+  airnoteKeyRange,
+  airnoteObjectUrl,
+  airnoteReadings,
+  fetchAirnoteObject,
+  listAirnoteMonthKeys,
+  normalizeAirnoteEvent,
+  parseAirnoteObject,
+  type AirnoteListQuery,
+  type AirnoteQuery,
+  type AirnoteReadingsQuery,
+} from './air/airnote.js';
+export {
   fetchSafecastAirObject,
   listSafecastAirDayKeys,
   normalizeSafecastAirPayload,
   parseSafecastAirObject,
   resolveSafecastAirParameter,
   SAFECAST_AIR_PM25_FIELDS,
+  safecastAir,
   safecastAirDayPrefix,
   safecastAirObjectUrl,
+  safecastAirReadings,
   safecastAirScanStartDay,
   type SafecastAirListQuery,
+  type SafecastAirQuery,
+  type SafecastAirReadingsQuery,
 } from './air/safecast-air.js';
 export { fetchOpenAqLatest, type OpenAqLatestQuery } from './air/openaq.js';
 export { harborCurrent, harborWind, tide, tideDatums, tideFloodLevels, tideLevel, tidePredictions, waterTemperature, type TideLevelQuery, type TidePredictionsQuery, type TideQuery, type TideStationQuery } from './water/coops.js';
