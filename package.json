@@ -1,6 +1,6 @@
 {
   "name": "@twinfile/feeds",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "Provider-agnostic public data access for sensor and civic feeds",
   "license": "MIT",
   "type": "module",
@@ -14,7 +14,8 @@
     "url": "git+https://github.com/twinfile/feeds.git"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   },
   "exports": {
     ".": {

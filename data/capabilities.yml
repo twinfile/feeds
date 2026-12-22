@@ -967,3 +967,53 @@
   providers: [fcc]
   returns: string
   query: []
+
+- id: internet-outages-cloudflare
+  kind: capability
+  fn: cloudflareRadarOutages
+  name: Cloudflare Radar internet outage annotations
+  tags: [internet, past, present, country, world]
+  basis: [observed]
+  providers: [cloudflareRadar]
+  returns: InternetOutage[]
+  query: [token, location, dateRange, limit, query]
+
+- id: internet-outages-ioda
+  kind: capability
+  fn: iodaOutages
+  name: IODA internet outage events for a country, region, or ASN
+  tags: [internet, past, present, country, areas]
+  basis: [observed]
+  providers: [ioda]
+  returns: InternetOutage[]
+  query: [entityType, entityCode, hours, limit]
+
+- id: internet-signals-ioda
+  kind: capability
+  fn: iodaSignals
+  name: IODA reachability signals for a country, region, or ASN
+  tags: [internet, present, country, areas]
+  basis: [observed]
+  providers: [ioda]
+  returns: InternetReachability
+  query: [entityType, entityCode, hours]
+
+- id: internet-probes-atlas
+  kind: capability
+  fn: ripeAtlasProbes
+  name: RIPE Atlas probe connectivity in bounds
+  tags: [internet, present, bounds]
+  basis: [observed]
+  providers: [ripeAtlas]
+  returns: AtlasProbeCensus
+  query: [bounds]
+
+- id: internet-routing-ripestat
+  kind: capability
+  fn: ripestatRouting
+  name: RIPEstat routing visibility for an ASN
+  tags: [internet, present, world]
+  basis: [observed]
+  providers: [ripeStat]
+  returns: RoutingVisibility
+  query: [asn]

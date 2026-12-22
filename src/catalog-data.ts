@@ -675,7 +675,11 @@ export const CATALOG_RAW = {
       "url": "https://ioda.inetintel.cc.gatech.edu/"
     },
     "api": "https://api.ioda.inetintel.cc.gatech.edu/v2",
-    "regionPage": "https://ioda.inetintel.cc.gatech.edu/region/{region}"
+    "outages": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events",
+    "signals": "https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/{entityType}/{entityCode}",
+    "regionPage": "https://ioda.inetintel.cc.gatech.edu/region/{region}",
+    "countryPage": "https://ioda.inetintel.cc.gatech.edu/country/{country}",
+    "asnPage": "https://ioda.inetintel.cc.gatech.edu/asn/{asn}"
   },
   "cloudflareRadar": {
     "citation": {
@@ -1598,7 +1602,8 @@ export const TAGS_RAW = {
     "sea",
     "wildlife",
     "civic",
-    "roads"
+    "roads",
+    "internet"
   ],
   "time": [
     "past",
@@ -3833,5 +3838,124 @@ export const CAPABILITIES_RAW = [
     ],
     "returns": "string",
     "query": []
+  },
+  {
+    "id": "internet-outages-cloudflare",
+    "kind": "capability",
+    "fn": "cloudflareRadarOutages",
+    "name": "Cloudflare Radar internet outage annotations",
+    "tags": [
+      "internet",
+      "past",
+      "present",
+      "country",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "cloudflareRadar"
+    ],
+    "returns": "InternetOutage[]",
+    "query": [
+      "token",
+      "location",
+      "dateRange",
+      "limit",
+      "query"
+    ]
+  },
+  {
+    "id": "internet-outages-ioda",
+    "kind": "capability",
+    "fn": "iodaOutages",
+    "name": "IODA internet outage events for a country, region, or ASN",
+    "tags": [
+      "internet",
+      "past",
+      "present",
+      "country",
+      "areas"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "ioda"
+    ],
+    "returns": "InternetOutage[]",
+    "query": [
+      "entityType",
+      "entityCode",
+      "hours",
+      "limit"
+    ]
+  },
+  {
+    "id": "internet-signals-ioda",
+    "kind": "capability",
+    "fn": "iodaSignals",
+    "name": "IODA reachability signals for a country, region, or ASN",
+    "tags": [
+      "internet",
+      "present",
+      "country",
+      "areas"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "ioda"
+    ],
+    "returns": "InternetReachability",
+    "query": [
+      "entityType",
+      "entityCode",
+      "hours"
+    ]
+  },
+  {
+    "id": "internet-probes-atlas",
+    "kind": "capability",
+    "fn": "ripeAtlasProbes",
+    "name": "RIPE Atlas probe connectivity in bounds",
+    "tags": [
+      "internet",
+      "present",
+      "bounds"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "ripeAtlas"
+    ],
+    "returns": "AtlasProbeCensus",
+    "query": [
+      "bounds"
+    ]
+  },
+  {
+    "id": "internet-routing-ripestat",
+    "kind": "capability",
+    "fn": "ripestatRouting",
+    "name": "RIPEstat routing visibility for an ASN",
+    "tags": [
+      "internet",
+      "present",
+      "world"
+    ],
+    "basis": [
+      "observed"
+    ],
+    "providers": [
+      "ripeStat"
+    ],
+    "returns": "RoutingVisibility",
+    "query": [
+      "asn"
+    ]
   }
 ] as const;
