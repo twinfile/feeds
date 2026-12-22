@@ -4,6 +4,9 @@ import {
   adsbFiAircraft,
   arcgisFeatures,
   caltransClosures,
+  parseDmsPair,
+  parseSmartHubsCsv,
+  smartHubs,
   celestrakElements,
   ebirdObservations,
   gtfsStops,
@@ -196,6 +199,23 @@ describe('sensor capabilities', () => {
     expect((await arcgisFeatures({ source: 'tdot', bounds, ...gis }))[0]?.attributes.ID).toBe('9');
     expect((await arcgisFeatures({ source: 'gdot', layer: 'planned', bounds, ...gis }))[0]?.attributes.ID).toBe('9');
     expect((await arcgisFeatures({ source: 'chattanoogaPermits', bounds, ...gis }))[0]?.citation.provider).toBe('chattanoogaPermits');
+    expect((await arcgisFeatures({ source: 'mtcMobilityHubs', bounds, ...gis }))[0]?.citation.provider).toBe('mtcMobilityHubs');
+    const southWoodford = parseDmsPair('51° 35\' 33.54" N, 0° 1\' 41.92" E');
+    expect(southWoodford?.lat).toBeCloseTo(51.59265, 5);
+    expect(southWoodford?.lon).toBeCloseTo(0.028311, 5);
+    const hubsCsv = [
+      '"Name of Hub";"Short Description";City;Country;Coordinates;Networks',
+      '"South Woodford Hub";"Car club bay";"London";"United Kingdom";"51° 35\' 33.54"" N, 0° 1\' 41.92"" E";"Networks/eHubs"',
+      '"Am Glockenbach";"Carsharing";"Munich";"Germany";"48° 7\' 35.33"" N, 11° 33\' 59.00"" E";',
+    ].join('\n');
+    expect(parseSmartHubsCsv(hubsCsv, { bounds, now: () => NOW }).map((row) => row.name)).toEqual([]);
+    const london = { south: 51.3, west: -0.51, north: 51.68, east: 0.12 };
+    expect(parseSmartHubsCsv(hubsCsv, { bounds: london, now: () => NOW })[0]).toMatchObject({
+      name: 'South Woodford Hub',
+      city: 'London',
+      citation: { provider: 'smartHubs' },
+    });
+    expect((await smartHubs({ bounds: london, ...mockIo({ smartmobilityhubs: hubsCsv }) }))[0]?.name).toBe('South Woodford Hub');
     expect((await caltransClosures({ url: 'https://example.test/lcsStatus.json', tz: 'America/Los_Angeles', ...gis }))[0]?.closureId).toBe('C1');
     expect((await caltransClosures({ district: 7, tz: 'America/Los_Angeles', ...gis }))[0]?.closureId).toBe('C1');
     expect((await ipawsAlerts(gis))[0]?.event).toBe('Test');

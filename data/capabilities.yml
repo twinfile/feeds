@@ -408,6 +408,16 @@
   returns: GtfsRoute
   query: [url]
 
+- id: smart-hubs
+  kind: capability
+  fn: smartHubs
+  name: SmartHubs neighborhood mobility hubs
+  tags: [transit, present, bounds, world]
+  basis: [historical]
+  providers: [smartHubs]
+  returns: MobilityHub[]
+  query: [bounds]
+
 - id: aircraft-adsb-fi
   kind: capability
   fn: adsbFiAircraft

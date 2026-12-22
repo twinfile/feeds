@@ -8,10 +8,16 @@ describe('source catalog', () => {
     expect(SOURCES.firms.usa.length).toBeGreaterThan(0);
     expect(SOURCES.firms.usa.every((url) => url.startsWith('https://'))).toBe(true);
     expect(SOURCES.gbfs.systems.bluebikes?.info).toContain('gbfs.lyft.com');
+    expect(SOURCES.gbfs.systems.bayWheels?.info).toContain('gbfs/2.3/bay');
     expect(SOURCES.gtfs.agencies.carta?.zip).toContain('gocarta');
+    expect(SOURCES.gtfs.agencies.bart?.tripUpdates).toContain('api.bart.gov');
+    expect(SOURCES.gtfs.agencies.muni?.zip).toContain('sfmta.com');
+    expect(SOURCES.sf511.vehicles).toContain('{apiKey}');
     expect(SOURCES.caltrans.lcs).toContain('{district}');
     expect(SOURCES.firms.world.length).toBeGreaterThan(0);
     expect(SOURCES.tdot.urlField).toBe('events');
+    expect(SOURCES.mtcMobilityHubs.urlField).toBe('hubs');
+    expect(SOURCES.smartHubs.csv).toContain('smartmobilityhubs');
     expect(SOURCES.neracoos.skipIds).toContain('BHBM3');
     const nas: string = SOURCES.faa.nasStatus;
     const rss: string = SOURCES.universalHub.rss;
