@@ -98,7 +98,7 @@ export { fetchMobilityDatabaseCsv, mobilityDatabaseFeedsCsvUrl } from './transit
 export { parseDmsPair, parseSmartHubsCsv, smartHubs, type SmartHubsQuery } from './transit/smart-hubs.js';
 export { adsbFiAircraft, adsbLolAircraft, type AircraftQuery } from './air/adsb.js';
 export { ourAirports, vrsAirlineRoutes, vrsAirlines } from './air/standing.js';
-export { AISSTREAM_URL, aisHubVessels, aisStreamSubscribe, openWatersVessels, parseAisStreamMessage, type AisQuery } from './sea/ais.js';
+export { AISSTREAM_URL, aisHubVessels, aisStreamSubscribe, openWatersVessels, parseAisStreamMessage, saneShipSize, shipMmsi, type AisQuery } from './sea/ais.js';
 export { inaturalistObservations, type WildlifeQuery } from './science/inaturalist.js';
 export { ebirdObservations, type EbirdQuery } from './science/ebird.js';
 export { celestrakElements, type CelestrakQuery } from './science/celestrak.js';
