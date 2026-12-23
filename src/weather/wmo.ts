@@ -1,6 +1,6 @@
 import type { WeatherCondition } from '../types/weather.js';
 
-/** WMO weather interpretation code → the condition living cities draw. */
+/** WMO weather interpretation code → a weather condition. */
 export function fromWmo(code: number, cloud: number): WeatherCondition {
   if (code >= 95) return 'thunder';
   if ([56, 57, 66, 67].includes(code)) return 'sleet';
