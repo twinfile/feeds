@@ -24,6 +24,59 @@ function dims(d: { A?: unknown; B?: unknown; C?: unknown; D?: unknown } | undefi
   return { length, beam };
 }
 
+/** Longest plausible hull for an AIS ship type, in metres. */
+function typeMaxLength(type?: number): number {
+  if (type == null || type === 0) return 450;
+  if (type === 50) return 45;
+  if (type === 31 || type === 32 || type === 51 || type === 52) return 90;
+  if (type === 36 || type === 37) return 100;
+  if (type === 30) return 120;
+  if (type === 55 || (type >= 40 && type <= 49)) return 160;
+  if (type >= 60 && type <= 69) return 360;
+  return 450;
+}
+
+/** AIS length and beam, or nothing when the reported size cannot belong to that ship type. */
+export function saneShipSize(length?: number, beam?: number, type?: number): { length?: number; beam?: number } {
+  const L = Number.isFinite(length) && (length as number) >= 3 && (length as number) <= typeMaxLength(type) ? length : undefined;
+  let B = Number.isFinite(beam) && (beam as number) >= 1 && (beam as number) <= 70 ? beam : undefined;
+  if (L != null && B != null && B > L) B = undefined;
+  return { length: L, beam: B };
+}
+
+/** Ship stations use a 9-digit MMSI whose first digit is 2–7. */
+export function shipMmsi(mmsi: string): boolean {
+  return /^[2-7]\d{8}$/.test(mmsi);
+}
+
+function asFinite(v: unknown): number | undefined {
+  if (v == null || v === '') return undefined;
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function aisPos(lat?: number, lon?: number): { lat: number; lon: number } | undefined {
+  if (lat == null || lon == null || !Number.isFinite(lat) || !Number.isFinite(lon)) return undefined;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return undefined;
+  return { lat, lon };
+}
+
+function aisSog(v?: number): number | undefined {
+  return v != null && v >= 0 && v < 102 ? v : undefined;
+}
+
+function aisCourse(v?: number): number | undefined {
+  return v != null && v >= 0 && v < 360 ? v : undefined;
+}
+
+function aisNav(v?: number): number | undefined {
+  return v != null && Number.isInteger(v) && v >= 0 && v <= 14 ? v : undefined;
+}
+
+function aisDraught(v?: number): number | undefined {
+  return v != null && v > 0 && v <= 25.5 ? v : undefined;
+}
+
 export async function openWatersVessels(query: AisQuery): Promise<Vessel[]> {
   const { south: S, west: W, north: N, east: E } = query.bounds;
   const url = withQuery(SOURCES.openwaters.vessels, { bbox: `${S},${W},${N},${E}`, max_age: '60m', kind: 'vessel' });
@@ -36,15 +89,16 @@ export async function openWatersVessels(query: AisQuery): Promise<Vessel[]> {
     const p = f?.properties, c = f?.geometry?.coordinates;
     if (!p || !Array.isArray(c) || (p.kind && p.kind !== 'vessel')) continue;
     const mmsi = String(p.mmsi ?? f.id ?? '').padStart(9, '0');
+    if (!shipMmsi(mmsi)) continue;
     const t = Math.min(ts(p.seen) ?? 0, now); if (!t) continue;
-    const lat = Number(c[1]), lon = Number(c[0]);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    if (!inBounds(lat, lon, query.bounds)) continue;
+    const pos = aisPos(Number(c[1]), Number(c[0]));
+    if (!pos || !inBounds(pos.lat, pos.lon, query.bounds)) continue;
+    const type = num(p.type), size = saneShipSize(num(p.length), num(p.beam), type);
     out.push(compact({
-      id: `openwaters:${mmsi}`, t, basis: 'observed', citation: CITATIONS.openwaters, mmsi, lat, lon,
-      sog: num(p.sog), cog: num(p.cog), heading: num(p.heading), nav: num(p.nav_status),
-      name: clean(p.name), type: num(p.type), length: num(p.length), beam: num(p.beam),
-      dest: clean(p.destination), callsign: clean(p.callsign), imo: num(p.imo), draught: num(p.draught),
+      id: `openwaters:${mmsi}`, t, basis: 'observed', citation: CITATIONS.openwaters, mmsi, lat: pos.lat, lon: pos.lon,
+      sog: aisSog(num(p.sog)), cog: aisCourse(num(p.cog)), heading: aisCourse(num(p.heading)), nav: aisNav(num(p.nav_status)),
+      name: clean(p.name), type, length: size.length, beam: size.beam,
+      dest: clean(p.destination), callsign: clean(p.callsign), imo: num(p.imo), draught: aisDraught(num(p.draught)),
     }));
   }
   return out;
@@ -64,15 +118,16 @@ export async function aisHubVessels(query: AisQuery): Promise<Vessel[]> {
   const out: Vessel[] = [];
   for (const v of rows) {
     const mmsi = String(v.MMSI).padStart(9, '0'), t = ts(v.TIME);
-    const lat = Number(v.LATITUDE), lon = Number(v.LONGITUDE);
-    if (!t || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    const size = dims(v as { A?: unknown; B?: unknown; C?: unknown; D?: unknown });
+    if (!t || !shipMmsi(mmsi)) continue;
+    const pos = aisPos(asFinite(v.LATITUDE), asFinite(v.LONGITUDE));
+    if (!pos) continue;
+    const type = Number(v.TYPE) || undefined, raw = dims(v as { A?: unknown; B?: unknown; C?: unknown; D?: unknown }), size = saneShipSize(raw.length, raw.beam, type);
     out.push(compact({
-      id: `aishub:${mmsi}`, t, basis: 'observed', citation: CITATIONS.aishub, mmsi, lat, lon,
-      sog: Number(v.SOG) || undefined, cog: Number(v.COG) || undefined, heading: Number(v.HEADING) || undefined,
-      nav: v.NAVSTAT == null ? undefined : Number(v.NAVSTAT),
-      name: clean(v.NAME), type: Number(v.TYPE) || undefined, ...size,
-      dest: clean(v.DEST), callsign: clean(v.CALLSIGN), imo: Number(v.IMO) || undefined, draught: Number(v.DRAUGHT) || undefined,
+      id: `aishub:${mmsi}`, t, basis: 'observed', citation: CITATIONS.aishub, mmsi, lat: pos.lat, lon: pos.lon,
+      sog: aisSog(asFinite(v.SOG)), cog: aisCourse(asFinite(v.COG)), heading: aisCourse(asFinite(v.HEADING)),
+      nav: aisNav(asFinite(v.NAVSTAT)),
+      name: clean(v.NAME), type, length: size.length, beam: size.beam,
+      dest: clean(v.DEST), callsign: clean(v.CALLSIGN), imo: Number(v.IMO) || undefined, draught: aisDraught(asFinite(v.DRAUGHT)),
     }));
   }
   return out;
@@ -95,33 +150,36 @@ export function parseAisStreamMessage(raw: unknown, now = Date.now()): AisStream
   const meta = m.MetaData, b = m.Message[m.MessageType];
   if (!b || b.Valid === false) return undefined;
   const mmsi = String(meta.MMSI ?? b.UserID).padStart(9, '0');
+  if (!shipMmsi(mmsi)) return undefined;
   const stamp = String(meta.time_utc ?? '').replace(/^(\S+) (\d\d:\d\d:\d\d)(\.\d{1,3})?\d* .*$/, '$1T$2$3Z');
   const t = Math.min(ts(stamp) ?? now, now);
   if (m.MessageType === 'ShipStaticData') {
-    const size = dims(b.Dimension as { A?: unknown; B?: unknown; C?: unknown; D?: unknown });
-    return compact({ mmsi, kind: 'static' as const, t, name: clean(b.Name), type: num(b.Type), ...size, dest: clean(b.Destination), callsign: clean(b.CallSign), imo: num(b.ImoNumber), draught: num(b.MaximumStaticDraught) });
+    const type = num(b.Type), raw = dims(b.Dimension as { A?: unknown; B?: unknown; C?: unknown; D?: unknown }), size = saneShipSize(raw.length, raw.beam, type);
+    return compact({ mmsi, kind: 'static' as const, t, name: clean(b.Name), type, length: size.length, beam: size.beam, dest: clean(b.Destination), callsign: clean(b.CallSign), imo: num(b.ImoNumber), draught: aisDraught(num(b.MaximumStaticDraught)) });
   }
   if (m.MessageType === 'StaticDataReport') {
     const a = b.ReportA as Record<string, unknown> | undefined, r = b.ReportB as Record<string, unknown> | undefined;
-    const size = dims(r?.Dimension as { A?: unknown; B?: unknown; C?: unknown; D?: unknown });
+    const type = r?.Valid ? num(r.ShipType) : undefined, raw = dims(r?.Dimension as { A?: unknown; B?: unknown; C?: unknown; D?: unknown }), size = saneShipSize(raw.length, raw.beam, type);
     return compact({
       mmsi, kind: 'static' as const, t,
       name: a?.Valid ? clean(a.Name) : undefined,
-      type: r?.Valid ? num(r.ShipType) : undefined,
+      type,
       callsign: r?.Valid ? clean(r.CallSign) : undefined,
-      ...size,
+      length: size.length, beam: size.beam,
     });
   }
+  const pos = aisPos(num(b.Latitude), num(b.Longitude));
+  if (!pos) return undefined;
   if (m.MessageType === 'ExtendedClassBPositionReport') {
-    const size = dims(b.Dimension as { A?: unknown; B?: unknown; C?: unknown; D?: unknown });
+    const type = num(b.Type), raw = dims(b.Dimension as { A?: unknown; B?: unknown; C?: unknown; D?: unknown }), size = saneShipSize(raw.length, raw.beam, type);
     return compact({
-      mmsi, kind: 'position' as const, t, lat: num(b.Latitude), lon: num(b.Longitude), sog: num(b.Sog), cog: num(b.Cog), heading: num(b.TrueHeading),
-      name: clean(b.Name), type: num(b.Type), ...size,
+      mmsi, kind: 'position' as const, t, lat: pos.lat, lon: pos.lon, sog: aisSog(num(b.Sog)), cog: aisCourse(num(b.Cog)), heading: aisCourse(num(b.TrueHeading)),
+      name: clean(b.Name), type, length: size.length, beam: size.beam,
     });
   }
   return compact({
-    mmsi, kind: 'position' as const, t, lat: num(b.Latitude), lon: num(b.Longitude), sog: num(b.Sog), cog: num(b.Cog), heading: num(b.TrueHeading),
-    nav: m.MessageType === 'PositionReport' ? num(b.NavigationalStatus) : undefined,
+    mmsi, kind: 'position' as const, t, lat: pos.lat, lon: pos.lon, sog: aisSog(num(b.Sog)), cog: aisCourse(num(b.Cog)), heading: aisCourse(num(b.TrueHeading)),
+    nav: m.MessageType === 'PositionReport' ? aisNav(num(b.NavigationalStatus)) : undefined,
     name: clean(meta.ShipName),
   });
 }
