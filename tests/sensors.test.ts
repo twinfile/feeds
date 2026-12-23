@@ -148,11 +148,11 @@ describe('sensor capabilities', () => {
     const io = mockIo({
       'ais.openwaters.io': {
         type: 'FeatureCollection',
-        features: [{ id: '123', geometry: { coordinates: [-85.3, 35.05] }, properties: { mmsi: 123, seen: '2026-12-20T17:59:00Z', name: 'TEST', sog: 4 } }],
+        features: [{ id: '367123456', geometry: { coordinates: [-85.3, 35.05] }, properties: { mmsi: 367123456, seen: '2026-12-20T17:59:00Z', name: 'TEST', sog: 4 } }],
       },
     });
     const rows = await openWatersVessels({ bounds, ...io });
-    expect(rows[0]?.mmsi).toBe('000000123');
+    expect(rows[0]?.mmsi).toBe('367123456');
   });
 
   it('maps iNaturalist and eBird observations', async () => {

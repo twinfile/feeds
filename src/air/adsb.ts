@@ -12,10 +12,16 @@ export interface AircraftQuery extends FeedIo {
   apiKey?: string;
 }
 
+function headingDeg(v: unknown): number | undefined {
+  const n = num(v);
+  return n != null && n >= 0 && n <= 360 ? n : undefined;
+}
+
 function mapAircraft(row: Record<string, unknown>, now: number, via: AircraftSnapshot['via']): Aircraft | undefined {
   const hex = String(row.hex ?? '').toLowerCase();
   if (!hex) return undefined;
   const lat = num(row.lat), lon = num(row.lon);
+  if (lat == null || lon == null || lat < -90 || lat > 90 || lon < -180 || lon > 180) return undefined;
   const seen = num(row.seen_pos) ?? 0;
   const altBaro: Aircraft['altBaro'] = row.alt_baro === 'ground' ? 'ground' : num(row.alt_baro);
   return compact({
@@ -34,8 +40,8 @@ function mapAircraft(row: Record<string, unknown>, now: number, via: AircraftSna
     altBaro,
     altGeom: num(row.alt_geom),
     gs: num(row.gs),
-    track: num(row.track),
-    trueHeading: num(row.true_heading),
+    track: headingDeg(row.track),
+    trueHeading: headingDeg(row.true_heading),
     baroRate: num(row.baro_rate),
     geomRate: num(row.geom_rate),
     squawk: typeof row.squawk === 'string' ? row.squawk : undefined,
